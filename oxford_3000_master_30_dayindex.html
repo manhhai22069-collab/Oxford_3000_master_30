@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oxford 3000 Master - 30-Day Fluency Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .perspective-1000 { perspective: 1200px; }
+    .flip-inner {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back { transform: rotateY(180deg); }
+    .sentence-recording {
+      border-color: #f43f5e !important;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.16);
+    }
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      animation: eqPulse 0.8s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white text-xs sm:text-sm font-semibold px-4 py-3 shadow-xl transition-all">
+    <span id="toast-icon">ℹ️</span>
+    <span id="toast-msg">Thông báo</span>
+  </div>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden"></div>
+
+  <!-- 30-Day Roadmap Sidebar -->
+  <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-50 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+        <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Lộ trình 30 ngày</div>
+        <div id="sidebar-progress-text" class="text-xs text-slate-500 dark:text-slate-400 font-medium">0/30 ngày hoàn thành</div>
+      </div>
+      <button id="sidebar-close-btn" type="button" class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+    </div>
+    <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 space-y-2">
+      <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div id="sidebar-progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-violet-600 transition-all duration-300" style="width: 0%;"></div>
+      </div>
+      <div class="flex items-center justify-between text-xs font-semibold">
+        <span class="text-emerald-600 dark:text-emerald-400">Đã thuộc: <span id="sidebar-mastered-count">0</span> từ</span>
+        <span class="text-amber-600 dark:text-amber-400">Cần ôn (SRS): <span id="sidebar-srs-count">0</span> từ</span>
+      </div>
+    </div>
+    <div id="sidebar-days-list" class="flex-1 overflow-y-auto p-3 space-y-4"></div>
+    <div class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 text-center">
+      <div class="text-xs font-bold text-indigo-700 dark:text-indigo-300">Sau 30 ngày: Sẵn sàng mở rộng Ngày 31+</div>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400">300 từ Oxford 3000 cốt lõi • Lưu tự động</div>
+    </div>
+  </aside>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button id="sidebar-open-btn" type="button" class="rounded-xl p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Mở lộ trình 30 ngày">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold flex items-center justify-center shadow-sm shrink-0">O3</div>
+        <div class="hidden sm:block min-w-0">
+          <div class="text-sm font-extrabold text-slate-900 dark:text-white leading-tight truncate">Oxford 3000 Master</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">30-Day Fluency Lab</div>
+        </div>
+      </div>
+
+      <!-- 30:00 Study Timer -->
+      <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-full px-2 py-1">
+        <button id="timer-toggle-btn" type="button" class="w-7 h-7 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center text-xs transition active:scale-95" title="Bắt đầu / Tạm dừng">▶</button>
+        <div class="leading-none pr-1">
+          <div id="timer-display" class="text-xs font-extrabold text-slate-900 dark:text-white tabular-nums">30:00</div>
+          <div id="timer-stage-label" class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hidden md:block">Chặng 1: Từ vựng (10p)</div>
+        </div>
+        <button id="timer-reset-btn" type="button" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-xs px-1" title="Đặt lại 30 phút">↺</button>
+      </div>
+
+      <!-- Right Badges -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-2.5 py-1 text-xs font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-1">
+          <span>🔥</span><span id="streak-display">1</span>
+        </div>
+        <div class="rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 text-xs font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+          <span>⚡</span><span id="xp-display">0 XP</span>
+        </div>
+        <button id="dark-toggle-btn" type="button" class="rounded-xl p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm" title="Chế độ sáng / tối">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- Hero Banner -->
+    <section class="rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-slate-900 text-white p-5 sm:p-7 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <span id="hero-day-badge" class="rounded-full bg-white/20 px-3 py-1">Ngày 1 / 30</span>
+          <span id="hero-category-badge" class="rounded-full bg-emerald-400/25 text-emerald-100 px-3 py-1">Công việc</span>
+          <span id="hero-level-badge" class="rounded-full bg-amber-400/25 text-amber-100 px-3 py-1">A1–A2</span>
+        </div>
+        <h1 id="hero-title" class="text-xl sm:text-2xl font-extrabold tracking-tight">Sắp xếp công việc &amp; Tiến độ</h1>
+        <p id="hero-desc" class="text-xs sm:text-sm text-indigo-100 max-w-2xl">Nắm chắc 10 động từ/danh từ cốt lõi dùng trong mọi cuộc trao đổi tiến độ.</p>
+      </div>
+      <button id="complete-day-btn" type="button" class="self-start sm:self-center shrink-0 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-xs sm:text-sm px-5 py-3 shadow-md transition active:scale-95">
+        Đánh dấu hoàn thành (+50 XP)
+      </button>
+    </section>
+
+    <!-- 5 Main Tabs -->
+    <nav class="bg-slate-200/70 dark:bg-slate-800/80 p-1.5 rounded-2xl grid grid-cols-2 sm:grid-cols-5 gap-1.5" aria-label="Các phần học">
+      <button type="button" data-tab="vocab" class="tab-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-400 shadow-sm">
+        <span>🧠</span> Từ vựng
+      </button>
+      <button type="button" data-tab="srs" class="tab-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+        <span>🔁</span> Ôn tập SRS
+        <span id="srs-tab-badge" class="hidden ml-1 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center">0</span>
+      </button>
+      <button type="button" data-tab="shadowing" class="tab-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+        <span>🎙️</span> Shadowing &amp; AI
+      </button>
+      <button type="button" data-tab="quiz" class="tab-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+        <span>⚡</span> Bài tập
+      </button>
+      <button type="button" data-tab="ai" class="tab-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white col-span-2 sm:col-span-1">
+        <span>🤖</span> AI Phản xạ
+      </button>
+    </nav>
+
+    <!-- TAB 1: TỪ VỰNG -->
+    <section id="panel-vocab" class="tab-panel space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Từ vựng hôm nay (10 từ)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Chạm vào thẻ để lật xem nghĩa, cụm từ đi kèm (collocation) và ví dụ thực tế.</p>
+        </div>
+        <div class="inline-flex rounded-xl bg-slate-200/70 dark:bg-slate-800 p-1 self-start">
+          <button id="view-card-btn" type="button" class="rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs font-bold px-3.5 py-1.5 shadow-xs transition">Thẻ 3D</button>
+          <button id="view-list-btn" type="button" class="rounded-lg text-slate-600 dark:text-slate-300 text-xs font-bold px-3.5 py-1.5 transition">Danh sách</button>
+        </div>
+      </div>
+
+      <!-- 3D Flashcard View -->
+      <div id="vocab-card-view" class="space-y-4">
+        <div class="max-w-xl mx-auto perspective-1000">
+          <div id="flashcard-inner" class="flip-inner relative w-full h-80 sm:h-72 cursor-pointer select-none">
+            <!-- Front -->
+            <div class="flip-face absolute inset-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-md p-6 sm:p-8 flex flex-col items-center justify-center gap-3">
+              <div class="w-full flex items-center justify-between absolute top-5 px-6">
+                <span id="fc-pos" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">noun</span>
+                <span id="fc-counter" class="text-xs font-bold text-slate-400">1 / 10</span>
+              </div>
+              <div id="fc-word" class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight text-center">schedule</div>
+              <div id="fc-ipa" class="text-sm text-slate-500 dark:text-slate-400 font-medium">/ˈskedʒuːl/</div>
+              <button id="fc-speak-btn" type="button" class="mt-1 rounded-full bg-indigo-50 dark:bg-indigo-950 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-bold px-4 py-2 transition active:scale-95">🔊 Nghe phát âm</button>
+              <div class="text-[11px] text-slate-400 mt-1">Chạm vào thẻ để xem nghĩa</div>
+            </div>
+            <!-- Back -->
+            <div class="flip-face flip-back absolute inset-0 bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl shadow-md p-5 sm:p-7 flex flex-col justify-center gap-3">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Nghĩa tiếng Việt</div>
+              <div id="fc-meaning" class="text-xl sm:text-2xl font-extrabold">lịch trình, lên lịch</div>
+              <div class="text-xs bg-white/10 rounded-xl px-3.5 py-2.5 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-bold text-indigo-200">Collocation (Cụm từ đi kèm):</div>
+                  <button id="fc-speak-collocation-btn" type="button" class="shrink-0 rounded-full bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-2.5 py-1 transition active:scale-95">🔊 Nghe</button>
+                </div>
+                <div id="fc-collocation" class="font-medium text-white">check the schedule</div>
+              </div>
+              <div class="text-xs bg-white/10 rounded-xl px-3.5 py-2.5 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-bold text-emerald-300">Ví dụ:</div>
+                  <button id="fc-speak-example-btn" type="button" class="shrink-0 rounded-full bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-2.5 py-1 transition active:scale-95">🔊 Nghe</button>
+                </div>
+                <div id="fc-example" class="italic text-slate-100">Could you check the schedule for today?</div>
+                <div id="fc-example-vi" class="text-[11px] text-indigo-200/90">Bạn kiểm tra lịch trình hôm nay giúp tôi nhé?</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="max-w-xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <button id="fc-prev-btn" type="button" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold px-4 py-2.5 transition">← Câu trước</button>
+          <div class="flex items-center gap-2">
+            <button id="fc-srs-btn" type="button" class="rounded-xl bg-amber-100 dark:bg-amber-950/70 hover:bg-amber-200 text-amber-800 dark:text-amber-300 text-xs font-bold px-4 py-2.5 transition active:scale-95">↻ Cần ôn</button>
+            <button id="fc-master-btn" type="button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 transition active:scale-95">✓ Đã thuộc</button>
+          </div>
+          <button id="fc-next-btn" type="button" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold px-4 py-2.5 transition">Tiếp →</button>
+        </div>
+      </div>
+
+      <!-- List View -->
+      <div id="vocab-list-view" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 2: ÔN TẬP SRS -->
+    <section id="panel-srs" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">🔁 Ôn tập thông minh (SRS)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Các từ bạn đánh dấu <strong>Cần ôn</strong> sẽ tự động được nhắc lại theo chu kỳ 1 → 3 → 7 → 14 → 30 ngày.</p>
+          </div>
+          <button id="srs-toggle-all-btn" type="button" class="self-start sm:self-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold px-3.5 py-2 transition">
+            Xem tất cả từ đang theo dõi (0)
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <div class="rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-900 p-3 sm:p-4 text-center">
+            <div id="srs-stat-due" class="text-xl sm:text-2xl font-extrabold text-rose-600 dark:text-rose-400">0</div>
+            <div class="text-[11px] font-bold text-rose-800 dark:text-rose-300">Đến hạn hôm nay</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-900 p-3 sm:p-4 text-center">
+            <div id="srs-stat-tracking" class="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400">0</div>
+            <div class="text-[11px] font-bold text-amber-800 dark:text-amber-300">Đang theo dõi (SRS)</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-900 p-3 sm:p-4 text-center">
+            <div id="srs-stat-mastered" class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+            <div class="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">Đã thuộc vững</div>
+          </div>
+        </div>
+      </div>
+      <div id="srs-list-container" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 3: SHADOWING & AI -->
+    <section id="panel-shadowing" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="mic-select" class="text-xs font-bold text-slate-600 dark:text-slate-300">🎙️ Micro:</label>
+            <select id="mic-select" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold px-3 py-2 max-w-[240px]">
+              <option value="">Micro mặc định của thiết bị</option>
+            </select>
+            <button id="mic-refresh-btn" type="button" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold px-3 py-2">↻ Làm mới</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="speed-select" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold px-3 py-2">
+              <option value="0.75">0.75x (Chậm)</option>
+              <option value="1" selected>1.0x (Chuẩn)</option>
+              <option value="1.2">1.2x (Nhanh)</option>
+            </select>
+            <button id="play-all-btn" type="button" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 transition active:scale-95">▶ Nghe cả đoạn mẫu</button>
+            <button id="toggle-trans-btn" type="button" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 text-xs font-bold px-3 py-2">👁 Ẩn bản dịch</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <span>💡 Mẹo: Lượt 1 mở bản dịch để hiểu nghĩa, lượt 2–3 nên <strong>ẩn bản dịch</strong> để tập phản xạ nói tự nhiên hơn.</span>
+          <span id="speech-support-badge" class="font-semibold text-emerald-600 dark:text-emerald-400"></span>
+        </div>
+      </div>
+
+      <div id="dialogue-container" class="space-y-3"></div>
+
+      <!-- Full Passage Shadowing -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">📖 Luyện đọc liền mạch cả đoạn văn</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Đọc trôi chảy toàn bộ đoạn hội thoại mà không bị ngắt quãng, sau đó nghe lại giọng của bạn.</p>
+          </div>
+          <span id="passage-attempts-badge" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 px-3 py-1 rounded-full self-start">0 lần thu</span>
+        </div>
+        <div id="passage-text-box" class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 p-4 text-sm sm:text-base leading-relaxed font-medium text-slate-800 dark:text-slate-100"></div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="passage-record-btn" type="button" class="rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 transition active:scale-95 flex items-center gap-2 shadow-sm">
+            <span id="passage-rec-icon">🎙️</span>
+            <span id="passage-rec-label">Ghi âm cả đoạn</span>
+          </button>
+          <button id="passage-replay-btn" type="button" disabled class="rounded-full bg-slate-200 dark:bg-slate-800 text-slate-400 text-xs sm:text-sm font-bold px-5 py-2.5 flex items-center gap-2 cursor-not-allowed transition">
+            ▶ Nghe lại bản thu cả đoạn
+          </button>
+          <div id="passage-wave" class="hidden items-end gap-1 h-5 px-2">
+            <span class="eq-bar w-1 h-full bg-rose-500 rounded-full"></span>
+            <span class="eq-bar w-1 h-full bg-rose-500 rounded-full"></span>
+            <span class="eq-bar w-1 h-full bg-rose-500 rounded-full"></span>
+            <span class="eq-bar w-1 h-full bg-rose-500 rounded-full"></span>
+          </div>
+        </div>
+        <div id="passage-playback-box" class="hidden space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400">✓ Bản thu cả đoạn gần nhất của bạn:</div>
+          <audio id="passage-audio-player" controls class="w-full h-10"></audio>
+          <div id="passage-transcript-box" class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 rounded-xl p-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BÀI TẬP (QUIZ) -->
+    <section id="panel-quiz" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">⚡ Bài tập trắc nghiệm nhanh</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tự động sinh từ 10 từ vựng trọng tâm của ngày hôm nay.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="quiz-score-badge" class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950 px-3 py-1.5 rounded-full">0 / 10 đúng</span>
+            <button id="quiz-reset-btn" type="button" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-xs font-bold px-3 py-1.5">↻ Làm lại</button>
+          </div>
+        </div>
+        <div id="quiz-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AI PHẢN XẠ -->
+    <section id="panel-ai" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">🤖 Luyện phản xạ giao tiếp AI</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Đọc tình huống thực tế và tự nói thành tiếng câu trả lời của bạn trong 10 giây, sau đó xem gợi ý mẫu.</p>
+        </div>
+        <div id="ai-prompts-container" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500 dark:text-slate-400 mt-6">
+    Oxford 3000 Master - 30-Day Fluency Lab • Tiến độ học tập và lịch SRS được lưu tự động trên trình duyệt.
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'oxford3000_master_v3';
+      var SRS_INTERVALS = [1, 3, 7, 14, 30];
+
+      var weeksMeta = [
+        { week: 1, title: 'TUẦN 1: NỀN TẢNG (A1–A2)', days: [1, 2, 3, 4, 5, 6, 7] },
+        { week: 2, title: 'TUẦN 2: GIAO TIẾP (A2–B1)', days: [8, 9, 10, 11, 12, 13, 14] },
+        { week: 3, title: 'TUẦN 3: CÔNG SỞ (B1)', days: [15, 16, 17, 18, 19, 20, 21] },
+        { week: 4, title: 'TUẦN 4: THÀNH THẠO (B1–B2)', days: [22, 23, 24, 25, 26, 27, 28, 29, 30] }
+      ];
+
+      // 30 days x 10 Oxford 3000 vocabulary words = 300 words total
+      var rawDays = [
+        { day: 1, title: 'Sắp xếp công việc & Tiến độ', cat: 'Công việc', level: 'A1–A2', desc: 'Nắm chắc 10 động từ/danh từ cốt lõi dùng trong mọi cuộc trao đổi tiến độ.', vocab: [
+          ['schedule', 'noun', '/ˈskedʒuːl/', 'lịch trình, lên lịch', 'check the schedule', 'Could you check the schedule for today?', 'Bạn kiểm tra lịch trình hôm nay giúp tôi nhé?'],
+          ['review', 'verb', '/rɪˈvjuː/', 'xem xét, rà soát', 'review the report', 'Let me review it carefully.', 'Để tôi xem xét lại thật kỹ.'],
+          ['problem', 'noun', '/ˈprɒbləm/', 'vấn đề', 'a small problem', 'Oh, we have a small problem.', 'Ồ, chúng ta có một vấn đề nhỏ.'],
+          ['delay', 'noun', '/dɪˈleɪ/', 'sự chậm trễ', 'cause a delay', 'Is there a delay in delivery?', 'Có bị chậm trễ khi giao hàng không?'],
+          ['order', 'noun', '/ˈɔːrdər/', 'đơn hàng', 'one order', 'Yes, one order is not ready yet.', 'Vâng, có một đơn hàng chưa sẵn sàng.'],
+          ['ready', 'adj', '/ˈredi/', 'sẵn sàng', 'ready to go', 'Make sure everything is ready.', 'Hãy đảm bảo mọi thứ đã sẵn sàng.'],
+          ['handle', 'verb', '/ˈhændəl/', 'xử lý, giải quyết', 'handle the issue', 'I will handle it right away.', 'Tôi sẽ xử lý vấn đề này ngay.'],
+          ['fix', 'verb', '/fɪks/', 'sửa chữa, khắc phục', 'fix a bug', 'Please fix it before noon.', 'Hãy khắc phục trước buổi trưa nhé.'],
+          ['update', 'noun', '/ˈʌpdeɪt/', 'bản cập nhật', 'send an update', 'Send me an update this afternoon.', 'Gửi cho tôi bản cập nhật chiều nay.'],
+          ['confirm', 'verb', '/kənˈfɜːrm/', 'xác nhận', 'confirm the time', 'Please confirm the time by email.', 'Vui lòng xác nhận thời gian qua email.']
+        ]},
+        { day: 2, title: 'Thói quen buổi sáng & Sức khỏe', cat: 'Sinh hoạt', level: 'A1–A2', desc: 'Các cụm từ thông dụng mô tả thói quen hàng ngày và chăm sóc sức khỏe.', vocab: [
+          ['wake', 'verb', '/weɪk/', 'thức dậy', 'wake up early', 'I usually wake up at six.', 'Tôi thường thức dậy lúc sáu giờ.'],
+          ['morning', 'noun', '/ˈmɔːrnɪŋ/', 'buổi sáng', 'every morning', 'I drink water every morning.', 'Tôi uống nước mỗi buổi sáng.'],
+          ['exercise', 'noun', '/ˈeksərsaɪz/', 'tập thể dục', 'do exercise', 'Light exercise boosts my energy.', 'Tập thể dục nhẹ giúp tăng năng lượng.'],
+          ['healthy', 'adj', '/ˈhelθi/', 'lành mạnh', 'healthy habit', 'Eating fruit is a healthy habit.', 'Ăn trái cây là một thói quen lành mạnh.'],
+          ['breakfast', 'noun', '/ˈbrekfəst/', 'bữa sáng', 'have breakfast', 'Never skip your breakfast.', 'Đừng bao giờ bỏ bữa sáng.'],
+          ['coffee', 'noun', '/ˈkɒfi/', 'cà phê', 'a cup of coffee', 'I need a cup of coffee.', 'Tôi cần một tách cà phê.'],
+          ['energy', 'noun', '/ˈenərdʒi/', 'năng lượng', 'full of energy', 'I feel full of energy today.', 'Hôm nay tôi tràn đầy năng lượng.'],
+          ['sleep', 'verb', '/sliːp/', 'ngủ', 'sleep well', 'Try to sleep eight hours a night.', 'Cố gắng ngủ tám tiếng mỗi đêm.'],
+          ['habit', 'noun', '/ˈhæbɪt/', 'thói quen', 'good habit', 'Reading daily is a good habit.', 'Đọc sách mỗi ngày là thói quen tốt.'],
+          ['fresh', 'adj', '/freʃ/', 'tươi mới, trong lành', 'fresh air', 'Let us get some fresh air.', 'Chúng ta ra hít thở không khí trong lành nhé.']
+        ]},
+        { day: 3, title: 'Email & Giao tiếp văn phòng', cat: 'Công việc', level: 'A1–A2', desc: 'Mẫu từ vựng viết email chuyên nghiệp, gửi file và phản hồi đồng nghiệp.', vocab: [
+          ['email', 'noun', '/ˈiːmeɪl/', 'thư điện tử', 'send an email', 'I will send an email shortly.', 'Tôi sẽ gửi email ngay sau đây.'],
+          ['message', 'noun', '/ˈmesɪdʒ/', 'tin nhắn', 'leave a message', 'Please leave a message here.', 'Vui lòng để lại tin nhắn tại đây.'],
+          ['reply', 'verb', '/rɪˈplaɪ/', 'trả lời, phản hồi', 'reply quickly', 'Thanks for replying so quickly.', 'Cảm ơn bạn đã phản hồi nhanh chóng.'],
+          ['attach', 'verb', '/əˈtætʃ/', 'đính kèm', 'attach a file', 'I attached the file below.', 'Tôi đã đính kèm tệp ở bên dưới.'],
+          ['document', 'noun', '/ˈdɒkjumənt/', 'tài liệu', 'share a document', 'Can you share the document?', 'Bạn có thể chia sẻ tài liệu không?'],
+          ['subject', 'noun', '/ˈsʌbdʒɪkt/', 'chủ đề, tiêu đề', 'email subject', 'Write a clear subject line.', 'Hãy viết tiêu đề email thật rõ ràng.'],
+          ['contact', 'verb', '/ˈkɒntækt/', 'liên hệ', 'contact support', 'Feel free to contact me anytime.', 'Cứ thoải mái liên hệ tôi bất cứ lúc nào.'],
+          ['detail', 'noun', '/ˈdiːteɪl/', 'chi tiết', 'in detail', 'I will explain it in detail.', 'Tôi sẽ giải thích chi tiết.'],
+          ['forward', 'verb', '/ˈfɔːrwərd/', 'chuyển tiếp', 'forward the mail', 'Please forward this to Sam.', 'Hãy chuyển tiếp thư này cho Sam.'],
+          ['receive', 'verb', '/rɪˈsiːv/', 'nhận được', 'receive a confirmation', 'Did you receive my email?', 'Bạn đã nhận được email của tôi chưa?']
+        ]},
+        { day: 4, title: 'Mua sắm & Giá cả', cat: 'Sinh hoạt', level: 'A1–A2', desc: 'Từ vựng cần thiết khi hỏi giá, mặc cả, thanh toán và đổi trả hàng.', vocab: [
+          ['price', 'noun', '/praɪs/', 'giá cả', 'good price', 'The price is very reasonable.', 'Mức giá rất hợp lý.'],
+          ['discount', 'noun', '/ˈdɪskaʊnt/', 'giảm giá', 'ten percent discount', 'Is there any discount today?', 'Hôm nay có giảm giá không?'],
+          ['receipt', 'noun', '/rɪˈsiːt/', 'hóa đơn, biên lai', 'keep the receipt', 'Please keep your receipt.', 'Vui lòng giữ lại hóa đơn của bạn.'],
+          ['cheap', 'adj', '/tʃiːp/', 'rẻ', 'cheap option', 'This option is much cheaper.', 'Lựa chọn này rẻ hơn nhiều.'],
+          ['expensive', 'adj', '/ɪkˈspensɪv/', 'đắt đỏ', 'too expensive', 'That jacket is too expensive.', 'Chiếc áo khoác đó đắt quá.'],
+          ['store', 'noun', '/stɔːr/', 'cửa hàng', 'local store', 'I bought it at a local store.', 'Tôi mua nó ở cửa hàng gần nhà.'],
+          ['pay', 'verb', '/peɪ/', 'thanh toán', 'pay by card', 'Can I pay by credit card?', 'Tôi có thể trả bằng thẻ không?'],
+          ['cash', 'noun', '/kæʃ/', 'tiền mặt', 'pay in cash', 'Do you accept cash?', 'Bạn có nhận tiền mặt không?'],
+          ['size', 'noun', '/saɪz/', 'kích cỡ', 'medium size', 'Do you have a smaller size?', 'Bạn có cỡ nhỏ hơn không?'],
+          ['return', 'verb', '/rɪˈtɜːrn/', 'trả lại, đổi trả', 'return an item', 'You can return it within 7 days.', 'Bạn có thể đổi trả trong 7 ngày.']
+        ]},
+        { day: 5, title: 'Cuộc họp & Làm việc nhóm', cat: 'Công việc', level: 'A1–A2', desc: 'Từ vựng cốt lõi để thảo luận, chia sẻ ý kiến và chốt kế hoạch nhóm.', vocab: [
+          ['meeting', 'noun', '/ˈmiːtɪŋ/', 'cuộc họp', 'start the meeting', 'The meeting starts at ten.', 'Cuộc họp bắt đầu lúc mười giờ.'],
+          ['team', 'noun', '/tiːm/', 'đội, nhóm', 'work as a team', 'Our team works really well.', 'Nhóm chúng tôi phối hợp rất tốt.'],
+          ['idea', 'noun', '/aɪˈdɪə/', 'ý tưởng', 'great idea', 'That sounds like a great idea.', 'Nghe có vẻ là một ý tưởng tuyệt vời.'],
+          ['agree', 'verb', '/əˈɡriː/', 'đồng ý', 'agree with you', 'I completely agree with you.', 'Tôi hoàn toàn đồng ý với bạn.'],
+          ['share', 'verb', '/ʃeər/', 'chia sẻ', 'share thoughts', 'Let me share my thoughts.', 'Để tôi chia sẻ suy nghĩ của mình.'],
+          ['plan', 'noun', '/plæn/', 'kế hoạch', 'action plan', 'We need a clear action plan.', 'Chúng ta cần một kế hoạch rõ ràng.'],
+          ['task', 'noun', '/tɑːsk/', 'nhiệm vụ', 'finish a task', 'Each member has one task.', 'Mỗi thành viên có một nhiệm vụ.'],
+          ['goal', 'noun', '/ɡəʊl/', 'mục tiêu', 'common goal', 'Our common goal is quality.', 'Mục tiêu chung của chúng ta là chất lượng.'],
+          ['join', 'verb', '/dʒɔɪn/', 'tham gia', 'join the call', 'Please join the call on time.', 'Vui lòng tham gia cuộc gọi đúng giờ.'],
+          ['note', 'noun', '/nəʊt/', 'ghi chú', 'take notes', 'I will take notes for everyone.', 'Tôi sẽ ghi chú lại cho mọi người.']
+        ]},
+        { day: 6, title: 'Đi lại & Phương tiện giao thông', cat: 'Sinh hoạt', level: 'A1–A2', desc: 'Giao tiếp tự tin khi hỏi đường, đặt vé và di chuyển trong thành phố.', vocab: [
+          ['traffic', 'noun', '/ˈtræfɪk/', 'giao thông', 'heavy traffic', 'There is heavy traffic today.', 'Hôm nay giao thông rất đông đúc.'],
+          ['station', 'noun', '/ˈsteɪʃən/', 'nhà ga, trạm', 'bus station', 'The station is five minutes away.', 'Nhà ga cách đây năm phút.'],
+          ['ticket', 'noun', '/ˈtɪkɪt/', 'vé', 'buy a ticket', 'I already bought the ticket.', 'Tôi đã mua vé rồi.'],
+          ['arrive', 'verb', '/əˈraɪv/', 'đến nơi', 'arrive early', 'We arrived ten minutes early.', 'Chúng tôi đã đến sớm mười phút.'],
+          ['leave', 'verb', '/liːv/', 'rời đi', 'leave home', 'The bus leaves at eight.', 'Xe buýt rời bến lúc tám giờ.'],
+          ['route', 'noun', '/ruːt/', 'tuyến đường', 'fastest route', 'What is the fastest route?', 'Tuyến đường nào nhanh nhất?'],
+          ['map', 'noun', '/mæp/', 'bản đồ', 'check the map', 'Let me check the map.', 'Để tôi xem bản đồ nhé.'],
+          ['trip', 'noun', '/trɪp/', 'chuyến đi', 'business trip', 'Have a safe trip!', 'Chúc bạn có một chuyến đi an toàn!'],
+          ['bridge', 'noun', '/brɪdʒ/', 'cây cầu', 'cross the bridge', 'Go straight across the bridge.', 'Đi thẳng qua cây cầu.'],
+          ['corner', 'noun', '/ˈkɔːrnər/', 'góc phố', 'on the corner', 'Turn left at the corner.', 'Rẽ trái ở góc phố.']
+        ]},
+        { day: 7, title: 'Tổng kết tuần & Quản lý thời gian', cat: 'Công việc', level: 'A1–A2', desc: 'Sắp xếp ưu tiên, cân bằng công việc và nghỉ ngơi cuối tuần.', vocab: [
+          ['time', 'noun', '/taɪm/', 'thời gian', 'save time', 'Planning helps us save time.', 'Lập kế hoạch giúp tiết kiệm thời gian.'],
+          ['deadline', 'noun', '/ˈdedlaɪn/', 'hạn chót', 'meet the deadline', 'We must meet the deadline.', 'Chúng ta phải kịp hạn chót.'],
+          ['focus', 'verb', '/ˈfəʊkəs/', 'tập trung', 'focus on work', 'Focus on one task at a time.', 'Hãy tập trung từng việc một.'],
+          ['finish', 'verb', '/ˈfɪnɪʃ/', 'hoàn thành', 'finish on time', 'We will finish on time.', 'Chúng ta sẽ hoàn thành đúng hạn.'],
+          ['break', 'noun', '/breɪk/', 'giờ nghỉ', 'take a break', 'Let us take a short break.', 'Chúng ta nghỉ giải lao chút nhé.'],
+          ['busy', 'adj', '/ˈbɪzi/', 'bận rộn', 'busy week', 'It has been a busy week.', 'Đó là một tuần khá bận rộn.'],
+          ['early', 'adv', '/ˈɜːrli/', 'sớm', 'arrive early', 'I prefer to finish early.', 'Tôi thích hoàn thành sớm hơn.'],
+          ['late', 'adv', '/leɪt/', 'muộn', 'running late', 'Sorry, I am running late.', 'Xin lỗi, tôi đang bị trễ.'],
+          ['weekend', 'noun', '/ˈwiːkend/', 'cuối tuần', 'this weekend', 'Enjoy your weekend!', 'Chúc bạn cuối tuần vui vẻ!'],
+          ['rest', 'verb', '/rest/', 'nghỉ ngơi', 'get some rest', 'You deserve some rest.', 'Bạn xứng đáng được nghỉ ngơi.']
+        ]},
+        { day: 8, title: 'Nhà hàng & Đặt món ăn', cat: 'Sinh hoạt', level: 'A2–B1', desc: 'Gọi món, nêu khẩu vị và yêu cầu hóa đơn lịch sự.', vocab: [
+          ['menu', 'noun', '/ˈmenjuː/', 'thực đơn', 'see the menu', 'Could we see the menu?', 'Cho chúng tôi xem thực đơn được không?'],
+          ['recommend', 'verb', '/ˌrekəˈmend/', 'gợi ý, đề xuất', 'recommend a dish', 'What do you recommend?', 'Bạn gợi ý món nào ngon?'],
+          ['table', 'noun', '/ˈteɪbəl/', 'bàn ăn', 'book a table', 'I booked a table for two.', 'Tôi đã đặt bàn cho hai người.'],
+          ['delicious', 'adj', '/dɪˈlɪʃəs/', 'ngon miệng', 'delicious meal', 'The soup is delicious.', 'Món súp rất ngon.'],
+          ['taste', 'noun', '/teɪst/', 'hương vị', 'sweet taste', 'It has a lovely taste.', 'Nó có hương vị rất tuyệt.'],
+          ['spicy', 'adj', '/ˈspaɪsi/', 'cay', 'too spicy', 'Not too spicy, please.', 'Đừng quá cay nhé.'],
+          ['water', 'noun', '/ˈwɔːtər/', 'nước uống', 'still water', 'A bottle of water, please.', 'Cho tôi một chai nước lọc nhé.'],
+          ['bill', 'noun', '/bɪl/', 'hóa đơn', 'check the bill', 'Can we have the bill?', 'Cho chúng tôi xin hóa đơn nhé?'],
+          ['service', 'noun', '/ˈsɜːrvɪs/', 'dịch vụ', 'great service', 'The service here is great.', 'Dịch vụ ở đây rất tuyệt.'],
+          ['wait', 'verb', '/weɪt/', 'chờ đợi', 'wait a moment', 'Thank you for waiting.', 'Cảm ơn bạn đã chờ đợi.']
+        ]},
+        { day: 9, title: 'Công nghệ & Thiết bị', cat: 'Công nghệ', level: 'A2–B1', desc: 'Từ vựng mô tả sự cố máy tính, phần mềm và kết nối mạng.', vocab: [
+          ['system', 'noun', '/ˈsɪstəm/', 'hệ thống', 'update the system', 'The system is running smoothly.', 'Hệ thống đang chạy rất mượt.'],
+          ['screen', 'noun', '/skriːn/', 'màn hình', 'share screen', 'Can you see my screen?', 'Bạn có thấy màn hình của tôi không?'],
+          ['password', 'noun', '/ˈpæswɜːrd/', 'mật khẩu', 'reset password', 'Please change your password.', 'Vui lòng đổi mật khẩu của bạn.'],
+          ['account', 'noun', '/əˈkaʊnt/', 'tài khoản', 'create an account', 'Sign in to your account.', 'Hãy đăng nhập vào tài khoản.'],
+          ['network', 'noun', '/ˈnetwɜːrk/', 'mạng', 'stable network', 'The network is slow today.', 'Hôm nay mạng hơi chậm.'],
+          ['device', 'noun', '/dɪˈvaɪs/', 'thiết bị', 'mobile device', 'Connect your mobile device.', 'Hãy kết nối thiết bị di động của bạn.'],
+          ['file', 'noun', '/faɪl/', 'tệp tin', 'save the file', 'Save the file before closing.', 'Lưu tệp trước khi đóng nhé.'],
+          ['error', 'noun', '/ˈerər/', 'lỗi', 'fix an error', 'I found a small error.', 'Tôi phát hiện một lỗi nhỏ.'],
+          ['online', 'adj', '/ˈɒnlaɪn/', 'trực tuyến', 'work online', 'We can meet online.', 'Chúng ta có thể họp trực tuyến.'],
+          ['download', 'verb', '/ˈdaʊnləʊd/', 'tải xuống', 'download the app', 'Download the latest version.', 'Hãy tải phiên bản mới nhất.']
+        ]},
+        { day: 10, title: 'Khách sạn & Du lịch', cat: 'Du lịch', level: 'A2–B1', desc: 'Nhận phòng, hỏi thông tin tiện ích và tận hưởng kỳ nghỉ.', vocab: [
+          ['hotel', 'noun', '/həʊˈtel/', 'khách sạn', 'book a hotel', 'The hotel is near the beach.', 'Khách sạn ở gần bãi biển.'],
+          ['room', 'noun', '/ruːm/', 'phòng', 'single room', 'The room is clean and bright.', 'Phòng rất sạch sẽ và sáng sủa.'],
+          ['flight', 'noun', '/flaɪt/', 'chuyến bay', 'book a flight', 'My flight is on time.', 'Chuyến bay của tôi đúng giờ.'],
+          ['passport', 'noun', '/ˈpæspɔːrt/', 'hộ chiếu', 'valid passport', 'Do not forget your passport.', 'Đừng quên mang hộ chiếu nhé.'],
+          ['luggage', 'noun', '/ˈlʌɡɪdʒ/', 'hành lý', 'carry luggage', 'Keep your luggage close.', 'Hãy giữ hành lý sát bên mình.'],
+          ['view', 'noun', '/vjuː/', 'tầm nhìn, cảnh', 'great view', 'This window has a great view.', 'Cửa sổ này có tầm nhìn rất đẹp.'],
+          ['local', 'adj', '/ˈləʊkəl/', 'địa phương', 'local food', 'I love trying local food.', 'Tôi thích thử ẩm thực địa phương.'],
+          ['guide', 'noun', '/ɡaɪd/', 'hướng dẫn viên', 'tour guide', 'Our guide was very helpful.', 'Hướng dẫn viên rất nhiệt tình.'],
+          ['photo', 'noun', '/ˈfəʊtəʊ/', 'bức ảnh', 'take a photo', 'Could you take a photo?', 'Bạn chụp giúp tôi một tấm ảnh nhé?'],
+          ['enjoy', 'verb', '/ɪnˈdʒɔɪ/', 'tận hưởng', 'enjoy the trip', 'Enjoy your stay in Vietnam!', 'Chúc bạn kỳ nghỉ vui vẻ tại Việt Nam!']
+        ]},
+        { day: 11, title: 'Sức khỏe & Phòng khám', cat: 'Sức khỏe', level: 'A2–B1', desc: 'Diễn đạt triệu chứng đơn giản và đặt lịch hẹn với bác sĩ.', vocab: [
+          ['doctor', 'noun', '/ˈdɒktər/', 'bác sĩ', 'see a doctor', 'You should see a doctor.', 'Bạn nên đi khám bác sĩ.'],
+          ['medicine', 'noun', '/ˈmedsɪn/', 'thuốc', 'take medicine', 'Take this medicine after meals.', 'Uống thuốc này sau bữa ăn.'],
+          ['pain', 'noun', '/peɪn/', 'cơn đau', 'feel pain', 'Where do you feel the pain?', 'Bạn bị đau ở đâu?'],
+          ['fever', 'noun', '/ˈfiːvər/', 'cơn sốt', 'high fever', 'He has a slight fever.', 'Anh ấy bị sốt nhẹ.'],
+          ['check', 'verb', '/tʃek/', 'kiểm tra', 'health check', 'I have a health check today.', 'Hôm nay tôi đi kiểm tra sức khỏe.'],
+          ['care', 'noun', '/keər/', 'sự chăm sóc', 'take care', 'Take good care of yourself.', 'Hãy chăm sóc bản thân thật tốt.'],
+          ['water', 'noun', '/ˈwɔːtər/', 'nước', 'drink warm water', 'Drink plenty of warm water.', 'Hãy uống nhiều nước ấm.'],
+          ['stress', 'noun', '/stres/', 'căng thẳng', 'reduce stress', 'Walking helps reduce stress.', 'Đi bộ giúp giảm căng thẳng.'],
+          ['strong', 'adj', '/strɒŋ/', 'khỏe mạnh', 'stay strong', 'Stay strong and positive.', 'Hãy luôn mạnh khỏe và tích cực.'],
+          ['better', 'adj', '/ˈbetər/', 'khá hơn', 'feel better', 'I feel much better today.', 'Hôm nay tôi thấy khá hơn nhiều.']
+        ]},
+        { day: 12, title: 'Nhà cửa & Hàng xóm', cat: 'Sinh hoạt', level: 'A2–B1', desc: 'Mô tả không gian sống, dọn dẹp và giao tiếp với hàng xóm.', vocab: [
+          ['apartment', 'noun', '/əˈpɑːrtmənt/', 'căn hộ', 'rent an apartment', 'My apartment is quite cozy.', 'Căn hộ của tôi khá ấm cúng.'],
+          ['kitchen', 'noun', '/ˈkɪtʃɪn/', 'nhà bếp', 'clean the kitchen', 'I cook in the kitchen daily.', 'Tôi nấu ăn trong bếp mỗi ngày.'],
+          ['clean', 'verb', '/kliːn/', 'dọn dẹp', 'clean the house', 'Let us clean the living room.', 'Chúng ta dọn phòng khách nhé.'],
+          ['quiet', 'adj', '/ˈkwaɪət/', 'yên tĩnh', 'quiet area', 'It is a very quiet street.', 'Đây là một con phố rất yên tĩnh.'],
+          ['neighbor', 'noun', '/ˈneɪbər/', 'hàng xóm', 'friendly neighbor', 'Our neighbors are friendly.', 'Hàng xóm chúng tôi rất thân thiện.'],
+          ['key', 'noun', '/kiː/', 'chìa khóa', 'house key', 'I left my key inside.', 'Tôi để quên chìa khóa ở trong.'],
+          ['repair', 'verb', '/rɪˈpeər/', 'sửa chữa', 'repair the door', 'We need to repair the fan.', 'Chúng ta cần sửa chiếc quạt.'],
+          ['light', 'noun', '/laɪt/', 'ánh sáng, đèn', 'turn on the light', 'Please turn off the light.', 'Vui lòng tắt đèn giúp tôi.'],
+          ['safe', 'adj', '/seɪf/', 'an toàn', 'safe place', 'This area feels very safe.', 'Khu vực này cảm giác rất an toàn.'],
+          ['move', 'verb', '/muːv/', 'chuyển nhà', 'move in', 'They moved in last week.', 'Họ mới chuyển đến tuần trước.']
+        ]},
+        { day: 13, title: 'Học tập & Kỹ năng mới', cat: 'Giáo dục', level: 'A2–B1', desc: 'Chia sẻ mục tiêu học ngoại ngữ, thực hành và tiến bộ mỗi ngày.', vocab: [
+          ['learn', 'verb', '/lɜːrn/', 'học hỏi', 'learn English', 'I learn ten words every day.', 'Tôi học mười từ mỗi ngày.'],
+          ['practice', 'verb', '/ˈpræktɪs/', 'thực hành', 'practice speaking', 'Practice speaking out loud.', 'Hãy luyện nói thành tiếng nhé.'],
+          ['skill', 'noun', '/skɪl/', 'kỹ năng', 'new skill', 'Listening is a vital skill.', 'Nghe là một kỹ năng thiết yếu.'],
+          ['improve', 'verb', '/ɪmˈpruːv/', 'cải thiện', 'improve fast', 'Your accent is improving fast.', 'Phát âm của bạn tiến bộ rất nhanh.'],
+          ['mistake', 'noun', '/mɪˈsteɪk/', 'lỗi sai', 'make a mistake', 'Learn from every mistake.', 'Hãy học từ mỗi lỗi sai.'],
+          ['repeat', 'verb', '/rɪˈpiːt/', 'lặp lại', 'repeat after me', 'Please repeat that sentence.', 'Hãy lặp lại câu đó nhé.'],
+          ['memory', 'noun', '/ˈmeməri/', 'trí nhớ', 'good memory', 'Review helps your memory.', 'Ôn tập giúp cải thiện trí nhớ.'],
+          ['lesson', 'noun', '/ˈlesən/', 'bài học', 'daily lesson', 'Today lesson is very useful.', 'Bài học hôm nay rất hữu ích.'],
+          ['confident', 'adj', '/ˈkɒnfɪdənt/', 'tự tin', 'feel confident', 'Speak slowly and feel confident.', 'Hãy nói chậm rãi và tự tin.'],
+          ['progress', 'noun', '/ˈprəʊɡres/', 'sự tiến bộ', 'make progress', 'You are making great progress.', 'Bạn đang tiến bộ rất tuyệt.']
+        ]},
+        { day: 14, title: 'Ôn tập tuần 2 & Giải trí', cat: 'Sinh hoạt', level: 'A2–B1', desc: 'Nói về phim ảnh, âm nhạc, sở thích và kế hoạch thư giãn.', vocab: [
+          ['movie', 'noun', '/ˈmuːvi/', 'bộ phim', 'watch a movie', 'Let us watch a good movie.', 'Chúng ta xem một bộ phim hay nhé.'],
+          ['music', 'noun', '/ˈmjuːzɪk/', 'âm nhạc', 'listen to music', 'Music helps me relax.', 'Âm nhạc giúp tôi thư giãn.'],
+          ['hobby', 'noun', '/ˈhɒbi/', 'sở thích', 'favorite hobby', 'Cooking is my favorite hobby.', 'Nấu ăn là sở thích của tôi.'],
+          ['friend', 'noun', '/frend/', 'bạn bè', 'close friend', 'I met a close friend yesterday.', 'Tôi gặp một người bạn thân hôm qua.'],
+          ['party', 'noun', '/ˈpɑːrti/', 'bữa tiệc', 'birthday party', 'Thanks for inviting me.', 'Cảm ơn vì đã mời tôi.'],
+          ['story', 'noun', '/ˈstɔːri/', 'câu chuyện', 'short story', 'That is a funny story.', 'Đó là một câu chuyện vui.'],
+          ['funny', 'adj', '/ˈfʌni/', 'hài hước', 'very funny', 'He is very funny.', 'Anh ấy rất hài hước.'],
+          ['sport', 'noun', '/spɔːrt/', 'thể thao', 'play sport', 'Do you play any sport?', 'Bạn có chơi môn thể thao nào không?'],
+          ['walk', 'verb', '/wɔːk/', 'đi bộ', 'walk in the park', 'We walked in the park.', 'Chúng tôi đi dạo trong công viên.'],
+          ['relax', 'verb', '/rɪˈlæks/', 'thư giãn', 'time to relax', 'It is time to relax now.', 'Đến giờ thư giãn rồi.']
+        ]},
+        { day: 15, title: 'Phỏng vấn & Giới thiệu bản thân', cat: 'Công việc', level: 'B1', desc: 'Tự tin trình bày kinh nghiệm, điểm mạnh và mục tiêu nghề nghiệp.', vocab: [
+          ['experience', 'noun', '/ɪkˈspɪəriəns/', 'kinh nghiệm', 'work experience', 'I have three years of experience.', 'Tôi có ba năm kinh nghiệm.'],
+          ['position', 'noun', '/pəˈzɪʃən/', 'vị trí', 'apply for a position', 'I applied for this position.', 'Tôi ứng tuyển vào vị trí này.'],
+          ['career', 'noun', '/kəˈrɪər/', 'sự nghiệp', 'career path', 'Focus on your career growth.', 'Hãy tập trung phát triển sự nghiệp.'],
+          ['strength', 'noun', '/streŋθ/', 'điểm mạnh', 'key strength', 'Teamwork is my key strength.', 'Làm việc nhóm là điểm mạnh của tôi.'],
+          ['company', 'noun', '/ˈkʌmpəni/', 'công ty', 'great company', 'This is a great company.', 'Đây là một công ty tuyệt vời.'],
+          ['project', 'noun', '/ˈprɒdʒekt/', 'dự án', 'lead a project', 'I led a small project.', 'Tôi đã dẫn dắt một dự án nhỏ.'],
+          ['result', 'noun', '/rɪˈzʌlt/', 'kết quả', 'good result', 'We achieved a great result.', 'Chúng tôi đạt được kết quả tốt.'],
+          ['prepare', 'verb', '/prɪˈpeər/', 'chuẩn bị', 'prepare well', 'Always prepare well before talks.', 'Hãy luôn chuẩn bị kỹ trước buổi nói chuyện.'],
+          ['question', 'noun', '/ˈkwestʃən/', 'câu hỏi', 'ask a question', 'May I ask a question?', 'Tôi có thể hỏi một câu được không?'],
+          ['future', 'noun', '/ˈfjuːtʃər/', 'tương lai', 'in the future', 'I see great growth ahead.', 'Tôi thấy nhiều cơ hội phía trước.']
+        ]},
+        { day: 16, title: 'Quản lý dự án & Báo cáo', cat: 'Công việc', level: 'B1', desc: 'Theo dõi tiến độ, phân công nguồn lực và báo cáo số liệu.', vocab: [
+          ['report', 'noun', '/rɪˈpɔːrt/', 'báo cáo', 'weekly report', 'Here is our weekly report.', 'Đây là báo cáo hàng tuần.'],
+          ['budget', 'noun', '/ˈbʌdʒɪt/', 'ngân sách', 'within budget', 'We stayed within budget.', 'Chúng tôi giữ đúng ngân sách.'],
+          ['target', 'noun', '/ˈtɑːrɡɪt/', 'chỉ tiêu', 'reach the target', 'We reached our sales target.', 'Chúng tôi đã đạt chỉ tiêu.'],
+          ['client', 'noun', '/ˈklaɪənt/', 'khách hàng', 'important client', 'The client is very happy.', 'Khách hàng rất hài lòng.'],
+          ['member', 'noun', '/ˈmembər/', 'thành viên', 'team member', 'Every member worked hard.', 'Mọi thành viên đều làm việc chăm chỉ.'],
+          ['quality', 'noun', '/ˈkwɒləti/', 'chất lượng', 'high quality', 'We focus on high quality.', 'Chúng tôi chú trọng chất lượng cao.'],
+          ['support', 'verb', '/səˈpɔːrt/', 'hỗ trợ', 'support each other', 'Thanks for supporting the team.', 'Cảm ơn đã hỗ trợ đội ngũ.'],
+          ['manage', 'verb', '/ˈmænɪdʒ/', 'quản lý', 'manage time', 'He manages tasks very well.', 'Anh ấy quản lý công việc rất tốt.'],
+          ['status', 'noun', '/ˈsteɪtəs/', 'trạng thái', 'project status', 'Share the latest status.', 'Hãy chia sẻ trạng thái mới nhất.'],
+          ['complete', 'verb', '/kəmˈpliːt/', 'hoàn tất', 'complete the form', 'Phase one is now complete.', 'Giai đoạn một đã hoàn tất.']
+        ]},
+        { day: 17, title: 'Chăm sóc khách hàng', cat: 'Công việc', level: 'B1', desc: 'Giải quyết khiếu nại khéo léo và xây dựng niềm tin với khách hàng.', vocab: [
+          ['customer', 'noun', '/ˈkʌstəmər/', 'khách hàng', 'happy customer', 'Customer satisfaction comes first.', 'Sự hài lòng của khách hàng là trên hết.'],
+          ['issue', 'noun', '/ˈɪʃuː/', 'vấn đề', 'solve an issue', 'We will solve this issue.', 'Chúng tôi sẽ giải quyết vấn đề này.'],
+          ['solution', 'noun', '/səˈluːʃən/', 'giải pháp', 'find a solution', 'Let us find a fair solution.', 'Hãy tìm một giải pháp công bằng.'],
+          ['sorry', 'adj', '/ˈsɒri/', 'xin lỗi', 'sorry for the delay', 'We are sorry for the delay.', 'Chúng tôi xin lỗi vì sự chậm trễ.'],
+          ['promise', 'verb', '/ˈprɒmɪs/', 'cam kết', 'keep a promise', 'I promise to update you.', 'Tôi hứa sẽ cập nhật cho bạn.'],
+          ['explain', 'verb', '/ɪkˈspleɪn/', 'giải thích', 'explain clearly', 'Let me explain clearly.', 'Để tôi giải thích rõ ràng.'],
+          ['policy', 'noun', '/ˈpɒləsi/', 'chính sách', 'refund policy', 'Check our refund policy.', 'Hãy xem chính sách hoàn tiền.'],
+          ['help', 'verb', '/help/', 'giúp đỡ', 'happy to help', 'How can I help you today?', 'Tôi có thể giúp gì cho bạn hôm nay?'],
+          ['feedback', 'noun', '/ˈfiːdbæk/', 'phản hồi', 'useful feedback', 'We value your feedback.', 'Chúng tôi trân trọng phản hồi của bạn.'],
+          ['thank', 'verb', '/θæŋk/', 'cảm ơn', 'thank you', 'Thank you for your patience.', 'Cảm ơn sự kiên nhẫn của bạn.']
+        ]},
+        { day: 18, title: 'Thuyết trình & Trình bày', cat: 'Công việc', level: 'B1', desc: 'Cấu trúc bài nói rõ ràng, thu hút người nghe và kết luận ấn tượng.', vocab: [
+          ['topic', 'noun', '/ˈtɒpɪk/', 'chủ đề', 'main topic', 'Our topic today is growth.', 'Chủ đề hôm nay là tăng trưởng.'],
+          ['point', 'noun', '/pɔɪnt/', 'luận điểm', 'key point', 'That is a very good point.', 'Đó là một luận điểm rất hay.'],
+          ['example', 'noun', '/ɪɡˈzɑːmpəl/', 'ví dụ', 'for example', 'For example, look at this chart.', 'Ví dụ, hãy nhìn biểu đồ này.'],
+          ['chart', 'noun', '/tʃɑːrt/', 'biểu đồ', 'show a chart', 'The chart shows clear progress.', 'Biểu đồ cho thấy tiến bộ rõ rệt.'],
+          ['compare', 'verb', '/kəmˈpeər/', 'so sánh', 'compare results', 'Let us compare both options.', 'Hãy so sánh cả hai phương án.'],
+          ['reason', 'noun', '/ˈriːzən/', 'lý do', 'main reason', 'The main reason is cost.', 'Lý do chính là chi phí.'],
+          ['clear', 'adj', '/klɪər/', 'rõ ràng', 'clear message', 'Keep your message clear.', 'Hãy giữ thông điệp thật rõ ràng.'],
+          ['listen', 'verb', '/ˈlɪsən/', 'lắng nghe', 'listen carefully', 'Thank you for listening.', 'Cảm ơn bạn đã lắng nghe.'],
+          ['summary', 'noun', '/ˈsʌməri/', 'tóm tắt', 'quick summary', 'Here is a quick summary.', 'Đây là phần tóm tắt nhanh.'],
+          ['next', 'adj', '/nekst/', 'tiếp theo', 'next step', 'What is our next step?', 'Bước tiếp theo là gì?']
+        ]},
+        { day: 19, title: 'Tài chính cá nhân & Tiết kiệm', cat: 'Tài chính', level: 'B1', desc: 'Quản lý chi tiêu, tiết kiệm và lập kế hoạch tài chính thông minh.', vocab: [
+          ['money', 'noun', '/ˈmʌni/', 'tiền bạc', 'save money', 'Try to save money monthly.', 'Cố gắng tiết kiệm tiền hàng tháng.'],
+          ['save', 'verb', '/seɪv/', 'tiết kiệm', 'save for the future', 'Saving early is very wise.', 'Tiết kiệm sớm rất khôn ngoan.'],
+          ['spend', 'verb', '/spend/', 'chi tiêu', 'spend wisely', 'Spend wisely on what matters.', 'Chi tiêu khôn ngoan vào điều cần thiết.'],
+          ['cost', 'noun', '/kɒst/', 'chi phí', 'living cost', 'Living costs are rising.', 'Chi phí sinh hoạt đang tăng.'],
+          ['income', 'noun', '/ˈɪnkʌm/', 'thu nhập', 'steady income', 'He has a steady income.', 'Anh ấy có thu nhập ổn định.'],
+          ['bank', 'noun', '/bæŋk/', 'ngân hàng', 'bank account', 'Check your bank balance.', 'Kiểm tra số dư ngân hàng nhé.'],
+          ['value', 'noun', '/ˈvæljuː/', 'giá trị', 'good value', 'This offers great value.', 'Cái này mang lại giá trị tốt.'],
+          ['bill', 'noun', '/bɪl/', 'hóa đơn', 'pay the bill', 'Pay your bills on time.', 'Hãy thanh toán hóa đơn đúng hạn.'],
+          ['plan', 'verb', '/plæn/', 'lập kế hoạch', 'plan ahead', 'Always plan ahead for emergencies.', 'Luôn dự trù cho tình huống khẩn cấp.'],
+          ['smart', 'adj', '/smɑːrt/', 'thông minh', 'smart choice', 'That is a smart choice.', 'Đó là một lựa chọn thông minh.']
+        ]},
+        { day: 20, title: 'Đàm phán & Thỏa thuận', cat: 'Công việc', level: 'B1', desc: 'Trao đổi điều khoản, đưa ra đề xuất và đi đến thống nhất.', vocab: [
+          ['offer', 'noun', '/ˈɒfər/', 'lời đề nghị', 'fair offer', 'That is a fair offer.', 'Đó là một đề nghị công bằng.'],
+          ['accept', 'verb', '/əkˈsept/', 'chấp nhận', 'accept terms', 'We are happy to accept.', 'Chúng tôi rất vui được chấp nhận.'],
+          ['change', 'verb', '/tʃeɪndʒ/', 'thay đổi', 'make a change', 'Can we change the date?', 'Chúng ta đổi ngày được không?'],
+          ['option', 'noun', '/ˈɒpʃən/', 'lựa chọn', 'best option', 'This is the best option.', 'Đây là lựa chọn tốt nhất.'],
+          ['deal', 'noun', '/diːl/', 'thỏa thuận', 'good deal', 'It sounds like a good deal.', 'Nghe có vẻ là một thỏa thuận tốt.'],
+          ['trust', 'noun', '/trʌst/', 'niềm tin', 'build trust', 'Trust takes time to build.', 'Niềm tin cần thời gian xây dựng.'],
+          ['need', 'verb', '/niːd/', 'cần', 'need more time', 'We need one more day.', 'Chúng tôi cần thêm một ngày.'],
+          ['check', 'verb', '/tʃek/', 'kiểm tra', 'check details', 'Let us check all details.', 'Hãy kiểm tra mọi chi tiết.'],
+          ['decision', 'noun', '/dɪˈsɪʒən/', 'quyết định', 'final decision', 'Let me know your decision.', 'Hãy cho tôi biết quyết định của bạn.'],
+          ['both', 'det', '/bəʊθ/', 'cả hai', 'both sides', 'It helps both sides win.', 'Điều đó giúp cả hai bên cùng có lợi.']
+        ]},
+        { day: 21, title: 'Tổng kết tuần 3 & Văn hóa công sở', cat: 'Công việc', level: 'B1', desc: 'Xây dựng môi trường làm việc tích cực, tôn trọng và hiệu quả.', vocab: [
+          ['respect', 'verb', '/rɪˈspekt/', 'tôn trọng', 'respect others', 'We respect every idea here.', 'Chúng tôi tôn trọng mọi ý kiến.'],
+          ['culture', 'noun', '/ˈkʌltʃər/', 'văn hóa', 'work culture', 'Our work culture is open.', 'Văn hóa công ty rất cởi mở.'],
+          ['honest', 'adj', '/ˈɒnɪst/', 'trung thực', 'honest answer', 'Thank you for being honest.', 'Cảm ơn vì đã trung thực.'],
+          ['kind', 'adj', '/kaɪnd/', 'tử tế', 'be kind', 'Always be kind to colleagues.', 'Hãy luôn tử tế với đồng nghiệp.'],
+          ['open', 'adj', '/ˈəʊpən/', 'cởi mở', 'open mind', 'Keep an open mind.', 'Hãy giữ tâm thế cởi mở.'],
+          ['grow', 'verb', '/ɡrəʊ/', 'phát triển', 'grow together', 'We learn and grow together.', 'Chúng ta cùng học và phát triển.'],
+          ['proud', 'adj', '/praʊd/', 'tự hào', 'proud of you', 'I am proud of our team.', 'Tôi tự hào về đội của chúng ta.'],
+          ['balance', 'noun', '/ˈbæləns/', 'cân bằng', 'life balance', 'Keep a healthy life balance.', 'Giữ cân bằng cuộc sống và công việc.'],
+          ['share', 'verb', '/ʃeər/', 'chia sẻ', 'share success', 'Let us share our success.', 'Hãy chia sẻ thành công này.'],
+          ['ready', 'adj', '/ˈredi/', 'sẵn sàng', 'ready for next week', 'I am ready for next week.', 'Tôi đã sẵn sàng cho tuần mới.']
+        ]},
+        { day: 22, title: 'Môi trường & Sống xanh', cat: 'Xã hội', level: 'B1–B2', desc: 'Thảo luận về tiết kiệm năng lượng, tái chế và bảo vệ thiên nhiên.', vocab: [
+          ['nature', 'noun', '/ˈneɪtʃər/', 'thiên nhiên', 'protect nature', 'We must protect nature.', 'Chúng ta phải bảo vệ thiên nhiên.'],
+          ['green', 'adj', '/ɡriːn/', 'xanh, sạch', 'green living', 'Green living starts at home.', 'Sống xanh bắt đầu từ nhà.'],
+          ['recycle', 'verb', '/ˌriːˈsaɪkəl/', 'tái chế', 'recycle plastic', 'Please recycle plastic bottles.', 'Hãy tái chế chai nhựa nhé.'],
+          ['reduce', 'verb', '/rɪˈdjuːs/', 'giảm thiểu', 'reduce waste', 'We can reduce daily waste.', 'Chúng ta có thể giảm rác thải.'],
+          ['energy', 'noun', '/ˈenərdʒi/', 'năng lượng', 'clean energy', 'Solar is clean energy.', 'Năng lượng mặt trời rất sạch.'],
+          ['plastic', 'noun', '/ˈplæstɪk/', 'nhựa', 'less plastic', 'Use less plastic bags.', 'Hãy dùng ít túi nhựa lại.'],
+          ['plant', 'verb', '/plɑːnt/', 'trồng cây', 'plant a tree', 'Planting trees helps the air.', 'Trồng cây giúp không khí sạch hơn.'],
+          ['air', 'noun', '/eər/', 'không khí', 'clean air', 'Everyone needs clean air.', 'Ai cũng cần không khí sạch.'],
+          ['earth', 'noun', '/ɜːrθ/', 'trái đất', 'save the earth', 'Small actions help the earth.', 'Hành động nhỏ giúp bảo vệ trái đất.'],
+          ['care', 'verb', '/keər/', 'quan tâm', 'care about nature', 'Show you care about our planet.', 'Hãy quan tâm đến hành tinh của chúng ta.']
+        ]},
+        { day: 23, title: 'Tin tức & Truyền thông', cat: 'Xã hội', level: 'B1–B2', desc: 'Đọc hiểu tin tức, kiểm chứng thông tin và chia sẻ quan điểm.', vocab: [
+          ['news', 'noun', '/njuːz/', 'tin tức', 'good news', 'I have some good news!', 'Tôi có một tin vui đây!'],
+          ['fact', 'noun', '/fækt/', 'sự thật', 'check the fact', 'Always check the facts first.', 'Luôn kiểm tra sự thật trước.'],
+          ['opinion', 'noun', '/əˈpɪnjən/', 'ý kiến', 'in my opinion', 'In my opinion, it works.', 'Theo ý kiến tôi, nó hiệu quả.'],
+          ['source', 'noun', '/sɔːrs/', 'nguồn tin', 'trusted source', 'Use a trusted news source.', 'Hãy dùng nguồn tin đáng tin cậy.'],
+          ['article', 'noun', '/ˈɑːrtɪkəl/', 'bài báo', 'read an article', 'I read an interesting article.', 'Tôi đọc được một bài báo hay.'],
+          ['media', 'noun', '/ˈmiːdiə/', 'truyền thông', 'social media', 'Social media connects people.', 'Mạng xã hội kết nối mọi người.'],
+          ['trend', 'noun', '/trend/', 'xu hướng', 'new trend', 'Remote work is a new trend.', 'Làm việc từ xa là xu hướng mới.'],
+          ['public', 'adj', '/ˈpʌblɪk/', 'công cộng', 'public view', 'Keep the message clear.', 'Giữ thông điệp rõ ràng cho công chúng.'],
+          ['true', 'adj', '/truː/', 'đúng sự thật', 'come true', 'That story is completely true.', 'Câu chuyện đó hoàn toàn có thật.'],
+          ['event', 'noun', '/ɪˈvent/', 'sự kiện', 'big event', 'It is a big event this year.', 'Đây là sự kiện lớn năm nay.']
+        ]},
+        { day: 24, title: 'Trí tuệ nhân tạo & Tương lai', cat: 'Công nghệ', level: 'B1–B2', desc: 'Nói về AI, tự động hóa và cách tận dụng công nghệ thông minh.', vocab: [
+          ['tool', 'noun', '/tuːl/', 'công cụ', 'useful tool', 'AI is a very useful tool.', 'AI là một công cụ rất hữu ích.'],
+          ['data', 'noun', '/ˈdeɪtə/', 'dữ liệu', 'analyze data', 'Good data improves decisions.', 'Dữ liệu tốt giúp quyết định chuẩn hơn.'],
+          ['fast', 'adj', '/fɑːst/', 'nhanh chóng', 'fast response', 'Technology makes work faster.', 'Công nghệ giúp công việc nhanh hơn.'],
+          ['smart', 'adj', '/smɑːrt/', 'thông minh', 'smart system', 'Smart systems save effort.', 'Hệ thống thông minh tiết kiệm công sức.'],
+          ['change', 'noun', '/tʃeɪndʒ/', 'sự thay đổi', 'big change', 'We see rapid change today.', 'Chúng ta thấy thay đổi rất nhanh.'],
+          ['human', 'noun', '/ˈhjuːmən/', 'con người', 'human touch', 'The human touch still matters.', 'Yếu tố con người vẫn rất quan trọng.'],
+          ['create', 'verb', '/kriˈeɪt/', 'sáng tạo', 'create value', 'Create value with new tools.', 'Tạo giá trị bằng công cụ mới.'],
+          ['learn', 'verb', '/lɜːrn/', 'học hỏi', 'keep learning', 'Keep learning every single day.', 'Hãy không ngừng học hỏi mỗi ngày.'],
+          ['secure', 'adj', '/sɪˈkjʊər/', 'an toàn, bảo mật', 'secure data', 'Keep your data secure.', 'Hãy giữ dữ liệu của bạn an toàn.'],
+          ['adapt', 'verb', '/əˈdæpt/', 'thích nghi', 'adapt quickly', 'Learn to adapt quickly.', 'Học cách thích nghi nhanh chóng.']
+        ]},
+        { day: 25, title: 'Lãnh đạo & Tạo động lực', cat: 'Công việc', level: 'B1–B2', desc: 'Khen ngợi đúng cách, truyền cảm hứng và định hướng đội ngũ.', vocab: [
+          ['leader', 'noun', '/ˈliːdər/', 'người lãnh đạo', 'good leader', 'A good leader listens well.', 'Lãnh đạo giỏi luôn biết lắng nghe.'],
+          ['guide', 'verb', '/ɡaɪd/', 'dẫn dắt', 'guide the team', 'Thank you for guiding us.', 'Cảm ơn đã dẫn dắt chúng tôi.'],
+          ['trust', 'verb', '/trʌst/', 'tin tưởng', 'trust your team', 'I trust your judgment.', 'Tôi tin tưởng đánh giá của bạn.'],
+          ['inspire', 'verb', '/ɪnˈspaɪər/', 'truyền cảm hứng', 'inspire others', 'Your work inspires everyone.', 'Công việc của bạn truyền cảm hứng.'],
+          ['focus', 'noun', '/ˈfəʊkəs/', 'sự tập trung', 'stay focused', 'Keep your focus on quality.', 'Giữ sự tập trung vào chất lượng.'],
+          ['effort', 'noun', '/ˈefərt/', 'nỗ lực', 'great effort', 'I appreciate your great effort.', 'Tôi trân trọng nỗ lực lớn của bạn.'],
+          ['build', 'verb', '/bɪld/', 'xây dựng', 'build a team', 'We build strong habits daily.', 'Chúng ta xây thói quen tốt mỗi ngày.'],
+          ['vision', 'noun', '/ˈvɪʒən/', 'tầm nhìn', 'clear vision', 'Share a clear vision.', 'Hãy chia sẻ tầm nhìn rõ ràng.'],
+          ['calm', 'adj', '/kɑːm/', 'bình tĩnh', 'stay calm', 'Stay calm under pressure.', 'Giữ bình tĩnh dưới áp lực.'],
+          ['win', 'verb', '/wɪn/', 'chiến thắng', 'win together', 'We win together as a team.', 'Chúng ta cùng chiến thắng.']
+        ]},
+        { day: 26, title: 'Giải quyết mâu thuẫn', cat: 'Giao tiếp', level: 'B1–B2', desc: 'Lắng nghe thấu hiểu và đưa ra góp ý mang tính xây dựng.', vocab: [
+          ['understand', 'verb', '/ˌʌndərˈstænd/', 'thấu hiểu', 'understand clearly', 'I understand your concern.', 'Tôi hiểu sự lo lắng của bạn.'],
+          ['patience', 'noun', '/ˈpeɪʃəns/', 'sự kiên nhẫn', 'with patience', 'Handle talks with patience.', 'Hãy trao đổi bằng sự kiên nhẫn.'],
+          ['calm', 'adj', '/kɑːm/', 'bình tĩnh', 'calm tone', 'Use a calm and kind tone.', 'Dùng giọng điệu bình tĩnh, nhẹ nhàng.'],
+          ['talk', 'verb', '/tɔːk/', 'trò chuyện', 'talk it out', 'Let us talk it out calmly.', 'Hãy ngồi lại nói chuyện rõ ràng.'],
+          ['listen', 'verb', '/ˈlɪsən/', 'lắng nghe', 'active listening', 'Really listen before answering.', 'Thực sự lắng nghe trước khi trả lời.'],
+          ['fair', 'adj', '/feər/', 'công bằng', 'fair point', 'That is a very fair point.', 'Đó là một ý rất công bằng.'],
+          ['solve', 'verb', '/sɒlv/', 'giải quyết', 'solve together', 'We can solve this together.', 'Chúng ta có thể cùng giải quyết.'],
+          ['respect', 'noun', '/rɪˈspekt/', 'sự tôn trọng', 'mutual respect', 'Mutual respect solves conflicts.', 'Tôn trọng lẫn nhau hóa giải mâu thuẫn.'],
+          ['agree', 'verb', '/əˈɡriː/', 'đồng thuận', 'reach agreement', 'We reached a quick agreement.', 'Chúng tôi đã sớm đồng thuận.'],
+          ['peace', 'noun', '/piːs/', 'sự hòa hợp', 'peace of mind', 'Now we have peace of mind.', 'Giờ chúng ta đã yên tâm rồi.']
+        ]},
+        { day: 27, title: 'Tư duy phản biện & Quyết định', cat: 'Tư duy', level: 'B1–B2', desc: 'Phân tích ưu nhược điểm trước khi đưa ra lựa chọn quan trọng.', vocab: [
+          ['think', 'verb', '/θɪŋk/', 'suy nghĩ', 'think deeply', 'Take time to think clearly.', 'Dành thời gian suy nghĩ thật kỹ.'],
+          ['choice', 'noun', '/tʃɔɪs/', 'sự lựa chọn', 'right choice', 'Make the right choice for you.', 'Hãy chọn điều đúng nhất với bạn.'],
+          ['risk', 'noun', '/rɪsk/', 'rủi ro', 'low risk', 'Consider both risk and reward.', 'Cân nhắc cả rủi ro và lợi ích.'],
+          ['benefit', 'noun', '/ˈbenɪfɪt/', 'lợi ích', 'clear benefit', 'There are many clear benefits.', 'Có rất nhiều lợi ích rõ ràng.'],
+          ['cause', 'noun', '/kɔːz/', 'nguyên nhân', 'root cause', 'Find the root cause first.', 'Tìm nguyên nhân gốc rễ trước.'],
+          ['effect', 'noun', '/ɪˈfekt/', 'tác động', 'positive effect', 'It has a positive effect.', 'Nó mang lại tác động tích cực.'],
+          ['plan', 'noun', '/plæn/', 'kế hoạch', 'backup plan', 'Always keep a backup plan.', 'Luôn có kế hoạch dự phòng.'],
+          ['judge', 'verb', '/dʒʌdʒ/', 'đánh giá', 'do not judge quickly', 'Do not judge too quickly.', 'Đừng vội vàng đánh giá.'],
+          ['learn', 'verb', '/lɜːrn/', 'rút kinh nghiệm', 'learn fast', 'Every test teaches us something.', 'Mỗi thử nghiệm đều dạy ta điều mới.'],
+          ['wise', 'adj', '/waɪz/', 'khôn ngoan', 'wise move', 'That was a wise move.', 'Đó là một bước đi khôn ngoan.']
+        ]},
+        { day: 28, title: 'Kết nối mạng lưới (Networking)', cat: 'Giao tiếp', level: 'B1–B2', desc: 'Mở đầu cuộc trò chuyện tự nhiên và giữ liên lạc chuyên nghiệp.', vocab: [
+          ['meet', 'verb', '/miːt/', 'gặp gỡ', 'nice to meet you', 'Nice to meet you today!', 'Rất vui được gặp bạn hôm nay!'],
+          ['connect', 'verb', '/kəˈnekt/', 'kết nối', 'stay connected', 'Let us stay connected online.', 'Chúng ta giữ liên lạc nhé.'],
+          ['chat', 'verb', '/tʃæt/', 'trò chuyện', 'quick chat', 'Thanks for the quick chat.', 'Cảm ơn vì cuộc trò chuyện nhanh.'],
+          ['name', 'noun', '/neɪm/', 'tên', 'remember names', 'May I ask your name?', 'Tôi có thể hỏi tên bạn không?'],
+          ['invite', 'verb', '/ɪnˈvaɪt/', 'mời', 'invite to coffee', 'Let me invite you for coffee.', 'Để tôi mời bạn một ly cà phê.'],
+          ['help', 'noun', '/help/', 'sự giúp đỡ', 'offer help', 'Let me know if you need help.', 'Cần giúp gì cứ báo tôi nhé.'],
+          ['follow', 'verb', '/ˈfɒləʊ/', 'theo dõi', 'follow up', 'I will follow up next week.', 'Tôi sẽ liên hệ lại tuần sau.'],
+          ['smile', 'verb', '/smaɪl/', 'mỉm cười', 'warm smile', 'A warm smile opens doors.', 'Nụ cười ấm áp mở ra nhiều cơ hội.'],
+          ['group', 'noun', '/ɡruːp/', 'nhóm', 'join a group', 'Join our English study group.', 'Tham gia nhóm học tiếng Anh nhé.'],
+          ['value', 'verb', '/ˈvæljuː/', 'trân trọng', 'value friendship', 'I truly value our connection.', 'Tôi rất trân trọng mối liên kết này.']
+        ]},
+        { day: 29, title: 'Xây dựng sự tự tin khi nói', cat: 'Kỹ năng', level: 'B1–B2', desc: 'Vượt qua nỗi sợ sai và nói tiếng Anh lưu loát, tự nhiên.', vocab: [
+          ['voice', 'noun', '/vɔɪs/', 'giọng nói', 'clear voice', 'Speak with a clear voice.', 'Hãy nói bằng giọng rõ ràng.'],
+          ['pace', 'noun', '/peɪs/', 'tốc độ', 'steady pace', 'Keep a calm, steady pace.', 'Giữ tốc độ nói vừa phải, bình tĩnh.'],
+          ['breathe', 'verb', '/briːð/', 'hít thở', 'breathe deeply', 'Breathe deeply before speaking.', 'Hít thở sâu trước khi nói.'],
+          ['flow', 'noun', '/fləʊ/', 'sự trôi chảy', 'natural flow', 'Shadowing builds natural flow.', 'Shadowing giúp nói tự nhiên hơn.'],
+          ['sound', 'noun', '/saʊnd/', 'âm thanh', 'final sound', 'Do not drop the final sound.', 'Đừng bỏ mất âm cuối nhé.'],
+          ['stress', 'noun', '/stres/', 'trọng âm', 'word stress', 'Watch the stress on key words.', 'Chú ý trọng âm vào từ khóa.'],
+          ['brave', 'adj', '/breɪv/', 'dũng cảm', 'be brave', 'Be brave to speak every day.', 'Hãy dũng cảm nói mỗi ngày.'],
+          ['daily', 'adv', '/ˈdeɪli/', 'hàng ngày', 'practice daily', 'Ten minutes daily makes magic.', '10 phút mỗi ngày tạo nên kỳ tích.'],
+          ['enjoy', 'verb', '/ɪnˈdʒɔɪ/', 'yêu thích', 'enjoy speaking', 'Enjoy every English conversation.', 'Hãy tận hưởng mỗi cuộc trò chuyện.'],
+          ['better', 'adv', '/ˈbetər/', 'tốt hơn', 'get better', 'You get better every time.', 'Bạn giỏi hơn sau mỗi lần luyện.']
+        ]},
+        { day: 30, title: 'Tổng kết 30 ngày & Bước tiếp theo', cat: 'Tổng kết', level: 'B1–B2', desc: 'Chúc mừng bạn đã đi hết 300 từ Oxford 3000 đầu tiên và sẵn sàng cho Ngày 31+!', vocab: [
+          ['success', 'noun', '/səkˈses/', 'thành công', 'big success', 'Consistency brings big success.', 'Kiên trì mang lại thành công lớn.'],
+          ['finish', 'verb', '/ˈfɪnɪʃ/', 'hoàn thành', 'finish the challenge', 'You finished 30 full days!', 'Bạn đã hoàn thành trọn vẹn 30 ngày!'],
+          ['master', 'verb', '/ˈmɑːstər/', 'làm chủ', 'master English', 'Keep going to master English.', 'Tiếp tục để làm chủ tiếng Anh.'],
+          ['journey', 'noun', '/ˈdʒɜːrni/', 'hành trình', 'learning journey', 'Enjoy your learning journey.', 'Tận hưởng hành trình học tập nhé.'],
+          ['proud', 'adj', '/praʊd/', 'tự hào', 'feel proud', 'Be proud of your progress.', 'Hãy tự hào về sự tiến bộ của bạn.'],
+          ['dream', 'noun', '/driːm/', 'ước mơ', 'follow your dream', 'English opens up your dreams.', 'Tiếng Anh mở ra ước mơ của bạn.'],
+          ['world', 'noun', '/wɜːrld/', 'thế giới', 'around the world', 'Connect with people worldwide.', 'Kết nối với mọi người khắp thế giới.'],
+          ['power', 'noun', '/ˈpaʊər/', 'sức mạnh', 'power of habit', 'Believe in the power of habit.', 'Tin vào sức mạnh của thói quen.'],
+          ['ready', 'adj', '/ˈredi/', 'sẵn sàng', 'ready for Day 31', 'You are ready for Day 31+!', 'Bạn đã sẵn sàng cho Ngày 31+!'],
+          ['continue', 'verb', '/kənˈtɪnjuː/', 'tiếp tục', 'continue learning', 'Never stop learning and growing.', 'Đừng bao giờ ngừng học hỏi.']
+        ]}
+      ];
+
+      var roadmapData = rawDays.map(function (d) {
+        return {
+          day: d.day,
+          title: d.title,
+          category: d.cat,
+          level: d.level,
+          desc: d.desc,
+          vocab: d.vocab.map(function (v) {
+            return {
+              word: v[0], pos: v[1], ipa: v[2], meaning: v[3],
+              collocation: v[4], example: v[5], exampleVi: v[6]
+            };
+          }),
+          dialogue: d.day === 1 ? [
+            { speaker: 'Alex', text: 'Morning, Sam. Could you check the schedule for today?', translation: 'Chào buổi sáng, Sam. Bạn kiểm tra lịch trình hôm nay giúp tôi nhé?', linking: [{ label: 'Could you → /ˈkʊdʒuː/', speak: 'Could you' }, { label: 'schedule for → /ˈskedʒuːl fər/', speak: 'schedule for' }] },
+            { speaker: 'Sam', text: 'Sure, let me review it. Oh, we have a small problem.', translation: 'Chắc chắn rồi, để tôi xem lại. Ồ, chúng ta có một vấn đề nhỏ.', linking: [{ label: 'review it → /rɪˈvjuː ɪt/', speak: 'review it' }, { label: 'have a → /hæv ə/', speak: 'have a' }] },
+            { speaker: 'Alex', text: 'What is it? Is there a delay?', translation: 'Chuyện gì vậy? Có bị chậm tiến độ không?', linking: [{ label: 'What is it → /wʌt ɪz ɪt/', speak: 'What is it' }, { label: 'Is there a → /ɪz ðeər ə/', speak: 'Is there a' }] },
+            { speaker: 'Sam', text: 'Yes, one order is not ready yet. I will handle it.', translation: 'Vâng, có một đơn hàng chưa sẵn sàng. Tôi sẽ xử lý ngay.', linking: [{ label: 'order is → /ˈɔːrdər ɪz/', speak: 'order is' }, { label: 'handle it → /ˈhændəl ɪt/', speak: 'handle it' }] },
+            { speaker: 'Alex', text: 'Great. Please fix it and send me an update when you confirm the time.', translation: 'Tuyệt. Hãy khắc phục và cập nhật cho tôi khi bạn xác nhận được thời gian.', linking: [{ label: 'fix it → /fɪks ɪt/', speak: 'fix it' }, { label: 'an update → /ən ˈʌpdeɪt/', speak: 'an update' }] },
+            { speaker: 'Sam', text: 'Will do! We will still finish on time.', translation: 'Tôi sẽ làm ngay! Chúng ta vẫn sẽ hoàn thành đúng hạn.', linking: [{ label: 'finish on → /ˈfɪnɪʃ ɒn/', speak: 'finish on' }, { label: 'on time → /ɒn taɪm/', speak: 'on time' }] }
+          ] : [
+            { speaker: 'Alex', text: 'Today we focus on ' + d.vocab[0][0] + ' and ' + d.vocab[1][0] + '.', translation: 'Hôm nay chúng ta tập trung vào "' + d.vocab[0][3] + '" và "' + d.vocab[1][3] + '".', linking: [{ label: d.vocab[0][4], speak: d.vocab[0][4] }] },
+            { speaker: 'Sam', text: d.vocab[2][5], translation: d.vocab[2][6], linking: [{ label: d.vocab[2][4], speak: d.vocab[2][4] }] },
+            { speaker: 'Alex', text: d.vocab[4][5], translation: d.vocab[4][6], linking: [{ label: d.vocab[4][4], speak: d.vocab[4][4] }] },
+            { speaker: 'Sam', text: d.vocab[6][5] + ' ' + d.vocab[9][5], translation: d.vocab[6][6] + ' ' + d.vocab[9][6], linking: [{ label: d.vocab[6][4], speak: d.vocab[6][4] }] }
+          ],
+          aiPrompts: [
+            { role: 'Tình huống 1', prompt: 'Hãy đặt 1 câu nói thực tế dùng từ "' + d.vocab[0][0] + '" (' + d.vocab[0][3] + ').', hint: d.vocab[0][5] },
+            { role: 'Tình huống 2', prompt: 'Trả lời đồng nghiệp/bạn bè bằng cụm "' + d.vocab[3][4] + '".', hint: d.vocab[3][5] },
+            { role: 'Tình huống 3', prompt: 'Tóm tắt lại chủ đề "' + d.title + '" trong 1 câu ngắn gọn.', hint: d.vocab[9][5] }
+          ]
+        };
+      });
+
+      // State
+      var currentDay = 1;
+      var currentCardIdx = 0;
+      var isFlipped = false;
+      var showTranslations = true;
+      var xp = 0;
+      var streak = 1;
+      var isDark = false;
+      var completedDays = new Set();
+      var masteredWords = new Set();
+      var srsWords = new Set();
+      var srsRecords = {};
+      var srsShowAll = false;
+      var quizAnswers = {};
+      var dayQuizzes = {};
+
+      // Timer state
+      var timerSeconds = 30 * 60;
+      var timerInterval = null;
+      var timerRunning = false;
+
+      // Audio / Recording state
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      var activeSentenceIdx = null;
+      var activeMediaRecorder = null;
+      var activeStream = null;
+      var activeRecognition = null;
+      var activeChunks = [];
+      var activeTranscript = '';
+      var activeTimerInterval = null;
+      var activeSeconds = 0;
+      var sentenceResults = {};
+
+      var passageRecording = false;
+      var passageMediaRecorder = null;
+      var passageStream = null;
+      var passageRecognition = null;
+      var passageChunks = [];
+      var passageTranscript = '';
+      var passageAudioUrl = null;
+      var passageAttempts = 0;
+
+      function getDateOffsetStr(offsetDays) {
+        var d = new Date();
+        d.setDate(d.getDate() + (offsetDays || 0));
+        var y = d.getFullYear();
+        var m = d.getMonth() + 1;
+        var day = d.getDate();
+        return y + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+      }
+
+      function getNextSrsInterval(currentInterval) {
+        for (var i = 0; i < SRS_INTERVALS.length; i++) {
+          if (SRS_INTERVALS[i] > currentInterval) return SRS_INTERVALS[i];
+        }
+        return 30;
+      }
+
+      function scheduleWordForReview(dayNum, wordObj) {
+        var key = dayNum + '-' + wordObj.word;
+        srsWords.add(key);
+        masteredWords.delete(key);
+        srsRecords[key] = {
+          key: key,
+          day: dayNum,
+          wordObj: wordObj,
+          intervalDays: 1,
+          nextReviewDate: getDateOffsetStr(1),
+          status: 'review'
+        };
+      }
+
+      function advanceWordSrs(key) {
+        var rec = srsRecords[key];
+        if (!rec) return;
+        var nextInt = getNextSrsInterval(rec.intervalDays || 1);
+        rec.intervalDays = nextInt;
+        rec.nextReviewDate = getDateOffsetStr(nextInt);
+        if (nextInt >= 30) {
+          rec.status = 'mastered';
+          masteredWords.add(key);
+          srsWords.delete(key);
+        } else {
+          rec.status = 'review';
+        }
+        xp += 10;
+        document.getElementById('xp-display').textContent = xp + ' XP';
+      }
+
+      function getDueSrsRecords() {
+        var today = getDateOffsetStr(0);
+        return Object.keys(srsRecords).map(function (k) { return srsRecords[k]; }).filter(function (rec) {
+          return rec && rec.status === 'review' && rec.nextReviewDate <= today;
+        });
+      }
+
+      function getTrackingSrsRecords() {
+        return Object.keys(srsRecords).map(function (k) { return srsRecords[k]; }).filter(function (rec) {
+          return rec && rec.status === 'review';
+        });
+      }
+
+      function updateSrsBadge() {
+        var dueCount = getDueSrsRecords().length;
+        var totalTracking = getTrackingSrsRecords().length;
+        var badge = document.getElementById('srs-tab-badge');
+        if (!badge) return;
+        if (dueCount > 0) {
+          badge.textContent = dueCount;
+          badge.className = 'ml-1 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center';
+        } else if (totalTracking > 0) {
+          badge.textContent = totalTracking;
+          badge.className = 'ml-1 min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold inline-flex items-center justify-center';
+        } else {
+          badge.className = 'hidden';
+        }
+      }
+
+      function getDayData(dayNum) {
+        for (var i = 0; i < roadmapData.length; i++) {
+          if (roadmapData[i].day === dayNum) return roadmapData[i];
+        }
+        return roadmapData[0];
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            currentDay: currentDay,
+            xp: xp,
+            streak: streak,
+            isDark: isDark,
+            completedDays: Array.from(completedDays),
+            masteredWords: Array.from(masteredWords),
+            srsWords: Array.from(srsWords),
+            srsRecords: srsRecords
+          }));
+        } catch (e) {}
+      }
+
+      function loadProgress() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed.currentDay) currentDay = parsed.currentDay;
+          if (typeof parsed.xp === 'number') xp = parsed.xp;
+          if (typeof parsed.streak === 'number') streak = parsed.streak;
+          if (parsed.isDark) isDark = true;
+          (parsed.completedDays || []).forEach(function (d) { completedDays.add(d); });
+          (parsed.masteredWords || []).forEach(function (k) { masteredWords.add(k); });
+          (parsed.srsWords || []).forEach(function (k) { srsWords.add(k); });
+          if (parsed.srsRecords && typeof parsed.srsRecords === 'object') {
+            srsRecords = parsed.srsRecords;
+          }
+        } catch (e) {}
+      }
+
+      var toastTimeout = null;
+      function showToast(msg, icon) {
+        var el = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        document.getElementById('toast-icon').textContent = icon || 'ℹ️';
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(function () {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }, 3000);
+      }
+
+      function speakText(text, rate, onEnd) {
+        if (!('speechSynthesis' in window)) {
+          showToast('Trình duyệt không hỗ trợ đọc tự động.', '⚠️');
+          if (onEnd) onEnd();
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = rate || parseFloat(document.getElementById('speed-select').value || '1');
+          u.onend = function () { if (onEnd) onEnd(); };
+          u.onerror = function () { if (onEnd) onEnd(); };
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          if (onEnd) onEnd();
+        }
+      }
+
+      function formatShortTime(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function updateTimerUI() {
+        var m = Math.floor(timerSeconds / 60);
+        var s = timerSeconds % 60;
+        document.getElementById('timer-display').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function applyTheme() {
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+          document.getElementById('dark-toggle-btn').textContent = '☀️';
+        } else {
+          document.documentElement.classList.remove('dark');
+          document.getElementById('dark-toggle-btn').textContent = '🌙';
+        }
+      }
+
+      function renderHero() {
+        var d = getDayData(currentDay);
+        document.getElementById('hero-day-badge').textContent = 'Ngày ' + d.day + ' / 30';
+        document.getElementById('hero-category-badge').textContent = d.category;
+        document.getElementById('hero-level-badge').textContent = d.level;
+        document.getElementById('hero-title').textContent = d.title;
+        document.getElementById('hero-desc').textContent = d.desc;
+        document.getElementById('xp-display').textContent = xp + ' XP';
+        document.getElementById('streak-display').textContent = streak;
+        var btn = document.getElementById('complete-day-btn');
+        if (completedDays.has(currentDay)) {
+          btn.textContent = '✓ Đã hoàn thành ngày ' + currentDay;
+          btn.className = 'self-start sm:self-center shrink-0 rounded-2xl bg-emerald-500 text-white font-extrabold text-xs sm:text-sm px-5 py-3 shadow-md transition';
+        } else {
+          btn.textContent = 'Đánh dấu hoàn thành (+50 XP)';
+          btn.className = 'self-start sm:self-center shrink-0 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-xs sm:text-sm px-5 py-3 shadow-md transition active:scale-95';
+        }
+      }
+
+      function renderSidebar() {
+        var container = document.getElementById('sidebar-days-list');
+        container.innerHTML = '';
+        var pct = Math.round((completedDays.size / 30) * 100);
+        document.getElementById('sidebar-progress-text').textContent = completedDays.size + '/30 ngày hoàn thành';
+        document.getElementById('sidebar-progress-bar').style.width = pct + '%';
+        document.getElementById('sidebar-mastered-count').textContent = masteredWords.size;
+        document.getElementById('sidebar-srs-count').textContent = getTrackingSrsRecords().length || srsWords.size;
+        updateSrsBadge();
+
+        weeksMeta.forEach(function (wk) {
+          var wrap = document.createElement('div');
+          wrap.className = 'space-y-1.5';
+          var head = document.createElement('div');
+          head.className = 'text-[11px] font-extrabold text-slate-400 px-2 pt-1';
+          head.textContent = wk.title;
+          wrap.appendChild(head);
+
+          wk.days.forEach(function (dayNum) {
+            var d = getDayData(dayNum);
+            var active = dayNum === currentDay;
+            var done = completedDays.has(dayNum);
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = active
+              ? 'w-full text-left rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-2'
+              : 'w-full text-left rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2 transition';
+
+            var left = document.createElement('div');
+            left.className = 'min-w-0';
+            var title = document.createElement('div');
+            title.className = 'text-xs font-bold truncate ' + (active ? 'text-white' : 'text-slate-800 dark:text-slate-100');
+            title.textContent = 'N' + d.day + '. ' + d.title;
+            var sub = document.createElement('div');
+            sub.className = 'text-[10px] ' + (active ? 'text-indigo-100' : 'text-slate-400');
+            sub.textContent = d.category + ' • ' + d.level + ' • 10 từ';
+            left.appendChild(title);
+            left.appendChild(sub);
+
+            var status = document.createElement('span');
+            status.className = 'text-xs font-bold shrink-0 ' + (active ? 'text-white' : (done ? 'text-emerald-500' : 'text-slate-300'));
+            status.textContent = done ? '✓' : (active ? '▶' : '○');
+
+            btn.appendChild(left);
+            btn.appendChild(status);
+            btn.addEventListener('click', function () {
+              selectDay(dayNum);
+              closeSidebar();
+            });
+            wrap.appendChild(btn);
+          });
+          container.appendChild(wrap);
+        });
+      }
+
+      function openSidebar() {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebar-overlay').classList.remove('hidden');
+      }
+
+      function closeSidebar() {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-overlay').classList.add('hidden');
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
+        document.getElementById('panel-' + tabName).classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          if (b.getAttribute('data-tab') === tabName) {
+            b.className = 'tab-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-400 shadow-sm' + (tabName === 'ai' ? ' col-span-2 sm:col-span-1' : '');
+          } else {
+            b.className = 'tab-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white' + (b.getAttribute('data-tab') === 'ai' ? ' col-span-2 sm:col-span-1' : '');
+          }
+        });
+        var stageLabels = {
+          vocab: 'Chặng 1: Từ vựng (10p)',
+          srs: 'Chặng 1: Ôn tập SRS',
+          shadowing: 'Chặng 2: Shadowing (10p)',
+          quiz: 'Chặng 3: Bài tập (10p)',
+          ai: 'Chặng 3: Bài tập (10p)'
+        };
+        document.getElementById('timer-stage-label').textContent = stageLabels[tabName] || 'Chặng 1: Từ vựng (10p)';
+        if (tabName === 'srs') renderSrsTab();
+      }
+
+      function selectDay(dayNum) {
+        if (activeSentenceIdx !== null) stopSentenceRecording();
+        if (passageRecording) stopPassageRecording();
+        currentDay = dayNum;
+        currentCardIdx = 0;
+        passageAttempts = 0;
+        saveProgress();
+        renderHero();
+        renderSidebar();
+        renderVocab();
+        renderSrsTab();
+        renderShadowing();
+        renderQuiz();
+        renderAI();
+      }
+
+      function renderVocab() {
+        var d = getDayData(currentDay);
+        var list = d.vocab;
+        if (currentCardIdx >= list.length) currentCardIdx = 0;
+        var item = list[currentCardIdx];
+
+        document.getElementById('fc-pos').textContent = item.pos;
+        document.getElementById('fc-counter').textContent = (currentCardIdx + 1) + ' / ' + list.length;
+        document.getElementById('fc-word').textContent = item.word;
+        document.getElementById('fc-ipa').textContent = item.ipa;
+        document.getElementById('fc-meaning').textContent = item.meaning;
+        document.getElementById('fc-collocation').textContent = item.collocation;
+        document.getElementById('fc-example').textContent = item.example;
+        document.getElementById('fc-example-vi').textContent = item.exampleVi;
+        isFlipped = false;
+        document.getElementById('flashcard-inner').classList.remove('is-flipped');
+
+        var listEl = document.getElementById('vocab-list-view');
+        listEl.innerHTML = '';
+        list.forEach(function (v) {
+          var key = currentDay + '-' + v.word;
+          var isMastered = masteredWords.has(key);
+          var card = document.createElement('div');
+          card.className = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-2.5';
+
+          var top = document.createElement('div');
+          top.className = 'flex items-start justify-between gap-2';
+          var left = document.createElement('div');
+          var wr = document.createElement('div');
+          wr.className = 'flex flex-wrap items-center gap-2';
+          var wt = document.createElement('span');
+          wt.className = 'text-base font-extrabold text-slate-900 dark:text-white';
+          wt.textContent = v.word;
+          var pos = document.createElement('span');
+          pos.className = 'text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded-full';
+          pos.textContent = v.pos;
+          wr.appendChild(wt);
+          wr.appendChild(pos);
+          var ipa = document.createElement('div');
+          ipa.className = 'text-xs text-slate-500 dark:text-slate-400';
+          ipa.textContent = v.ipa;
+          left.appendChild(wr);
+          left.appendChild(ipa);
+
+          var spkWord = document.createElement('button');
+          spkWord.type = 'button';
+          spkWord.className = 'shrink-0 rounded-lg bg-indigo-50 dark:bg-indigo-950 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-bold px-2.5 py-1.5 transition active:scale-95';
+          spkWord.textContent = '🔊 Nghe';
+          spkWord.addEventListener('click', function () { speakText(v.word); });
+          top.appendChild(left);
+          top.appendChild(spkWord);
+
+          var mean = document.createElement('div');
+          mean.className = 'text-sm font-bold text-slate-800 dark:text-slate-100';
+          mean.textContent = v.meaning;
+
+          var colRow = document.createElement('div');
+          colRow.className = 'flex items-center justify-between gap-2 text-xs bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3 py-1.5';
+          var colText = document.createElement('span');
+          colText.className = 'text-slate-700 dark:text-slate-200';
+          var colStrong = document.createElement('strong');
+          colStrong.textContent = 'Collocation: ';
+          colText.appendChild(colStrong);
+          colText.appendChild(document.createTextNode(v.collocation));
+          var spkCol = document.createElement('button');
+          spkCol.type = 'button';
+          spkCol.className = 'shrink-0 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold px-2.5 py-1 transition active:scale-95';
+          spkCol.textContent = '🔊 Nghe';
+          spkCol.addEventListener('click', function () { speakText(v.collocation); });
+          colRow.appendChild(colText);
+          colRow.appendChild(spkCol);
+
+          var exWrap = document.createElement('div');
+          exWrap.className = 'flex items-start justify-between gap-2 text-xs bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3 py-2';
+          var exLeft = document.createElement('div');
+          exLeft.className = 'space-y-0.5';
+          var ex = document.createElement('div');
+          ex.className = 'text-slate-700 dark:text-slate-200 italic';
+          ex.textContent = v.example;
+          var exVi = document.createElement('div');
+          exVi.className = 'text-[11px] text-slate-500 dark:text-slate-400';
+          exVi.textContent = v.exampleVi;
+          exLeft.appendChild(ex);
+          exLeft.appendChild(exVi);
+          var spkEx = document.createElement('button');
+          spkEx.type = 'button';
+          spkEx.className = 'shrink-0 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold px-2.5 py-1 transition active:scale-95';
+          spkEx.textContent = '🔊 Nghe';
+          spkEx.addEventListener('click', function () { speakText(v.example); });
+          exWrap.appendChild(exLeft);
+          exWrap.appendChild(spkEx);
+
+          var btnRow = document.createElement('div');
+          btnRow.className = 'flex flex-wrap items-center gap-2 pt-1';
+
+          var srsBtn = document.createElement('button');
+          srsBtn.type = 'button';
+          srsBtn.className = 'text-xs font-bold px-3 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/70 hover:bg-amber-200 text-amber-800 dark:text-amber-300';
+          srsBtn.textContent = '↻ Cần ôn';
+          srsBtn.addEventListener('click', function () {
+            scheduleWordForReview(currentDay, v);
+            saveProgress();
+            renderVocab();
+            renderSidebar();
+            renderSrsTab();
+            showToast('Đã thêm "' + v.word + '" vào lịch ôn SRS ngày mai.', '↺');
+          });
+
+          var act = document.createElement('button');
+          act.type = 'button';
+          act.className = isMastered
+            ? 'text-xs font-bold px-3 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+            : 'text-xs font-bold px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 text-slate-700 dark:text-slate-300';
+          act.textContent = isMastered ? '✓ Đã thuộc' : 'Đánh dấu đã thuộc';
+          act.addEventListener('click', function () {
+            if (masteredWords.has(key)) {
+              masteredWords.delete(key);
+            } else {
+              masteredWords.add(key);
+              srsWords.delete(key);
+              if (srsRecords[key]) srsRecords[key].status = 'mastered';
+            }
+            saveProgress();
+            renderVocab();
+            renderSidebar();
+            renderSrsTab();
+          });
+
+          btnRow.appendChild(srsBtn);
+          btnRow.appendChild(act);
+
+          card.appendChild(top);
+          card.appendChild(mean);
+          card.appendChild(colRow);
+          card.appendChild(exWrap);
+          card.appendChild(btnRow);
+          listEl.appendChild(card);
+        });
+      }
+
+      function renderSrsTab() {
+        var due = getDueSrsRecords();
+        var tracking = getTrackingSrsRecords();
+        var masteredCount = Object.keys(srsRecords).filter(function (k) {
+          return srsRecords[k] && srsRecords[k].status === 'mastered';
+        }).length;
+
+        document.getElementById('srs-stat-due').textContent = due.length;
+        document.getElementById('srs-stat-tracking').textContent = tracking.length;
+        document.getElementById('srs-stat-mastered').textContent = masteredCount;
+
+        var toggleBtn = document.getElementById('srs-toggle-all-btn');
+        toggleBtn.textContent = srsShowAll ? 'Chỉ xem từ đến hạn hôm nay' : 'Xem tất cả từ đang theo dõi (' + tracking.length + ')';
+
+        var listEl = document.getElementById('srs-list-container');
+        listEl.innerHTML = '';
+
+        var itemsToShow = srsShowAll ? tracking : due;
+        if (itemsToShow.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-2';
+          var eIcon = document.createElement('div');
+          eIcon.className = 'text-2xl';
+          eIcon.textContent = '✨';
+          var eTitle = document.createElement('div');
+          eTitle.className = 'text-sm font-extrabold text-slate-800 dark:text-slate-100';
+          eTitle.textContent = tracking.length === 0 ? 'Chưa có từ nào trong hàng đợi SRS.' : 'Hôm nay bạn không có từ nào đến hạn ôn tập!';
+          var eSub = document.createElement('div');
+          eSub.className = 'text-xs text-slate-500 dark:text-slate-400';
+          eSub.textContent = tracking.length === 0
+            ? 'Hãy bấm "↻ Cần ôn" ở các thẻ từ vựng hoặc chế độ Danh sách để hệ thống tự động lên lịch nhắc lại vào ngày mai.'
+            : 'Bạn có ' + tracking.length + ' từ đang được lên lịch cho các ngày tới. Bấm "Xem tất cả từ đang theo dõi" để xem trước.';
+          empty.appendChild(eIcon);
+          empty.appendChild(eTitle);
+          empty.appendChild(eSub);
+          listEl.appendChild(empty);
+          return;
+        }
+
+        itemsToShow.forEach(function (rec) {
+          var v = rec.wordObj;
+          var today = getDateOffsetStr(0);
+          var isDue = rec.nextReviewDate <= today;
+
+          var card = document.createElement('div');
+          card.className = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3';
+
+          var top = document.createElement('div');
+          top.className = 'flex flex-wrap items-start justify-between gap-2';
+          var left = document.createElement('div');
+          var wordRow = document.createElement('div');
+          wordRow.className = 'flex flex-wrap items-center gap-2';
+          var wt = document.createElement('span');
+          wt.className = 'text-lg font-extrabold text-slate-900 dark:text-white';
+          wt.textContent = v.word;
+          var pos = document.createElement('span');
+          pos.className = 'text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/70 px-2 py-0.5 rounded-full';
+          pos.textContent = v.pos;
+          var ipa = document.createElement('span');
+          ipa.className = 'text-xs text-slate-500 dark:text-slate-400';
+          ipa.textContent = v.ipa;
+          wordRow.appendChild(wt);
+          wordRow.appendChild(pos);
+          wordRow.appendChild(ipa);
+
+          var meta = document.createElement('div');
+          meta.className = 'text-[11px] text-slate-500 dark:text-slate-400 mt-1';
+          meta.textContent = 'Ngày ' + rec.day + ' • Chu kỳ: ' + rec.intervalDays + ' ngày • Hẹn ôn: ' + rec.nextReviewDate;
+          left.appendChild(wordRow);
+          left.appendChild(meta);
+
+          var statusBadge = document.createElement('span');
+          statusBadge.className = isDue
+            ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300'
+            : 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300';
+          statusBadge.textContent = isDue ? 'Đến hạn hôm nay' : 'Sắp tới';
+          top.appendChild(left);
+          top.appendChild(statusBadge);
+
+          var audioRow = document.createElement('div');
+          audioRow.className = 'flex flex-wrap gap-2';
+          var bWord = document.createElement('button');
+          bWord.type = 'button';
+          bWord.className = 'rounded-lg bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-bold px-3 py-1.5 transition';
+          bWord.textContent = '🔊 Nghe từ';
+          bWord.addEventListener('click', function () { speakText(v.word); });
+
+          var bCol = document.createElement('button');
+          bCol.type = 'button';
+          bCol.className = 'rounded-lg bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-bold px-3 py-1.5 transition';
+          bCol.textContent = '🔊 Nghe cụm từ';
+          bCol.addEventListener('click', function () { speakText(v.collocation); });
+
+          var bEx = document.createElement('button');
+          bEx.type = 'button';
+          bEx.className = 'rounded-lg bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-bold px-3 py-1.5 transition';
+          bEx.textContent = '🔊 Nghe ví dụ';
+          bEx.addEventListener('click', function () { speakText(v.example); });
+          audioRow.appendChild(bWord);
+          audioRow.appendChild(bCol);
+          audioRow.appendChild(bEx);
+
+          var revealBtn = document.createElement('button');
+          revealBtn.type = 'button';
+          revealBtn.className = 'text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline';
+          revealBtn.textContent = '👁 Hiện nghĩa & ví dụ';
+
+          var detailBox = document.createElement('div');
+          detailBox.className = 'hidden rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 p-3 space-y-1 text-xs';
+          var dMean = document.createElement('div');
+          dMean.className = 'text-sm font-extrabold text-slate-900 dark:text-white';
+          dMean.textContent = v.meaning;
+          var dCol = document.createElement('div');
+          dCol.className = 'text-slate-700 dark:text-slate-200';
+          var dColStrong = document.createElement('strong');
+          dColStrong.textContent = 'Collocation: ';
+          dCol.appendChild(dColStrong);
+          dCol.appendChild(document.createTextNode(v.collocation));
+          var dEx = document.createElement('div');
+          dEx.className = 'text-slate-600 dark:text-slate-300 italic';
+          dEx.textContent = v.example;
+          var dExVi = document.createElement('div');
+          dExVi.className = 'text-slate-500 dark:text-slate-400';
+          dExVi.textContent = v.exampleVi;
+          detailBox.appendChild(dMean);
+          detailBox.appendChild(dCol);
+          detailBox.appendChild(dEx);
+          detailBox.appendChild(dExVi);
+
+          revealBtn.addEventListener('click', function () {
+            if (detailBox.classList.contains('hidden')) {
+              detailBox.classList.remove('hidden');
+              revealBtn.textContent = '🙈 Ẩn nghĩa';
+            } else {
+              detailBox.classList.add('hidden');
+              revealBtn.textContent = '👁 Hiện nghĩa & ví dụ';
+            }
+          });
+
+          var actions = document.createElement('div');
+          actions.className = 'flex flex-wrap items-center gap-2 pt-1';
+
+          var againBtn = document.createElement('button');
+          againBtn.type = 'button';
+          againBtn.className = 'rounded-xl bg-amber-100 dark:bg-amber-950/70 hover:bg-amber-200 text-amber-800 dark:text-amber-300 text-xs font-bold px-3.5 py-2 transition active:scale-95';
+          againBtn.textContent = '↻ Cần ôn (Nhắc lại ngày mai)';
+          againBtn.addEventListener('click', function () {
+            scheduleWordForReview(rec.day, v);
+            saveProgress();
+            renderSrsTab();
+            renderSidebar();
+            showToast('Đã đặt lại "' + v.word + '" nhắc ôn vào ngày mai.', '↺');
+          });
+
+          var rememberBtn = document.createElement('button');
+          rememberBtn.type = 'button';
+          rememberBtn.className = 'rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 transition active:scale-95';
+          rememberBtn.textContent = '✓ Nhớ rồi (Tăng chu kỳ)';
+          rememberBtn.addEventListener('click', function () {
+            advanceWordSrs(rec.key);
+            saveProgress();
+            renderSrsTab();
+            renderSidebar();
+            showToast('Tuyệt vời! Đã tăng chu kỳ ôn tập cho "' + v.word + '" (+10 XP).', '🎉');
+          });
+
+          actions.appendChild(againBtn);
+          actions.appendChild(rememberBtn);
+
+          card.appendChild(top);
+          card.appendChild(audioRow);
+          card.appendChild(revealBtn);
+          card.appendChild(detailBox);
+          card.appendChild(actions);
+          listEl.appendChild(card);
+        });
+      }
+
+      // Shadowing & AI
+      function normalizeWord(w) {
+        return w.toLowerCase().replace(/[^a-z0-9']/g, '');
+      }
+
+      function computeWordDiff(targetText, spokenText) {
+        var targetWords = targetText.trim().split(/\s+/);
+        var spokenSet = {};
+        (spokenText || '').trim().split(/\s+/).forEach(function (w) {
+          var nw = normalizeWord(w);
+          if (nw) spokenSet[nw] = true;
+        });
+        var matched = 0;
+        var tokens = targetWords.map(function (tw) {
+          var nw = normalizeWord(tw);
+          var ok = !!spokenSet[nw];
+          if (ok) matched++;
+          return { word: tw, ok: ok };
+        });
+        var score = targetWords.length > 0 ? Math.round((matched / targetWords.length) * 100) : 0;
+        return { score: score, tokens: tokens, spoken: spokenText || '' };
+      }
+
+      function getSupportedMimeType() {
+        var types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+        if (!window.MediaRecorder) return '';
+        for (var i = 0; i < types.length; i++) {
+          if (MediaRecorder.isTypeSupported(types[i])) return types[i];
+        }
+        return '';
+      }
+
+      function populateMicrophones() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        navigator.mediaDevices.enumerateDevices().then(function (devices) {
+          var sel = document.getElementById('mic-select');
+          var prev = sel.value;
+          sel.innerHTML = '';
+          var defOpt = document.createElement('option');
+          defOpt.value = '';
+          defOpt.textContent = 'Micro mặc định của thiết bị';
+          sel.appendChild(defOpt);
+          var idx = 1;
+          devices.forEach(function (dev) {
+            if (dev.kind === 'audioinput') {
+              var opt = document.createElement('option');
+              opt.value = dev.deviceId;
+              opt.textContent = dev.label || ('Micro ' + idx++);
+              sel.appendChild(opt);
+            }
+          });
+          if (prev) sel.value = prev;
+        }).catch(function () {});
+      }
+
+      function renderShadowing() {
+        var d = getDayData(currentDay);
+        var container = document.getElementById('dialogue-container');
+        container.innerHTML = '';
+
+        var supportBadge = document.getElementById('speech-support-badge');
+        supportBadge.textContent = SpeechRec
+          ? '✓ Trình duyệt hỗ trợ nhận diện & chấm điểm phát âm trực tiếp.'
+          : 'ℹ Trình duyệt hỗ trợ ghi âm & nghe lại (chưa hỗ trợ chấm điểm tự động).';
+
+        d.dialogue.forEach(function (line, idx) {
+          var resKey = currentDay + '-' + idx;
+          var savedRes = sentenceResults[resKey];
+
+          var card = document.createElement('div');
+          card.id = 'sentence-card-' + idx;
+          card.className = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-2.5 transition';
+
+          var top = document.createElement('div');
+          top.className = 'flex items-start gap-2.5';
+          var spBadge = document.createElement('span');
+          spBadge.className = line.speaker === 'Alex'
+            ? 'shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300'
+            : 'shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
+          spBadge.textContent = line.speaker;
+
+          var textWrap = document.createElement('div');
+          textWrap.className = 'space-y-1 flex-1 min-w-0';
+          var en = document.createElement('div');
+          en.className = 'text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug';
+          en.textContent = line.text;
+          var vi = document.createElement('div');
+          vi.className = 'sentence-trans text-xs text-slate-500 dark:text-slate-400' + (showTranslations ? '' : ' hidden');
+          vi.textContent = line.translation;
+          textWrap.appendChild(en);
+          textWrap.appendChild(vi);
+          top.appendChild(spBadge);
+          top.appendChild(textWrap);
+
+          var linkRow = document.createElement('div');
+          linkRow.className = 'flex flex-wrap gap-1.5';
+          (line.linking || []).forEach(function (tip) {
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'rounded-full bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold px-2.5 py-1 transition active:scale-95';
+            chip.textContent = '🔗 ' + tip.label;
+            chip.addEventListener('click', function () { speakText(tip.speak); });
+            linkRow.appendChild(chip);
+          });
+
+          // ALWAYS-VISIBLE 3 buttons
+          var btnRow = document.createElement('div');
+          btnRow.className = 'flex flex-wrap items-center gap-2 pt-0.5';
+
+          var listenBtn = document.createElement('button');
+          listenBtn.type = 'button';
+          listenBtn.className = 'rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-xs font-bold px-3.5 py-2 transition active:scale-95';
+          listenBtn.textContent = '🔊 Nghe mẫu';
+          listenBtn.addEventListener('click', function () { speakText(line.text); });
+
+          var recBtn = document.createElement('button');
+          recBtn.id = 'rec-btn-' + idx;
+          recBtn.type = 'button';
+          recBtn.className = 'rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 transition active:scale-95 flex items-center gap-1.5 shadow-sm';
+          var recIcon = document.createElement('span');
+          recIcon.id = 'rec-icon-' + idx;
+          recIcon.textContent = '🎙️';
+          var recLabel = document.createElement('span');
+          recLabel.id = 'rec-label-' + idx;
+          recLabel.textContent = 'Ghi âm';
+          recBtn.appendChild(recIcon);
+          recBtn.appendChild(recLabel);
+          recBtn.addEventListener('click', function () { toggleSentenceRecording(idx); });
+
+          var replayBtn = document.createElement('button');
+          replayBtn.id = 'replay-btn-' + idx;
+          replayBtn.type = 'button';
+          if (savedRes && savedRes.audioUrl) {
+            replayBtn.disabled = false;
+            replayBtn.title = 'Nghe lại giọng đọc bạn vừa ghi âm';
+            replayBtn.className = 'rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 transition active:scale-95 flex items-center gap-1.5 shadow-sm cursor-pointer';
+          } else {
+            replayBtn.disabled = true;
+            replayBtn.title = 'Hãy ghi âm câu này trước';
+            replayBtn.className = 'rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-400 text-xs font-bold px-3.5 py-2 flex items-center gap-1.5 cursor-not-allowed transition';
+          }
+          replayBtn.textContent = '▶ Nghe lại giọng bạn';
+          replayBtn.addEventListener('click', function () { replaySentenceAudio(idx); });
+
+          var wave = document.createElement('div');
+          wave.id = 'rec-wave-' + idx;
+          wave.className = 'hidden items-end gap-0.5 h-4 px-1';
+          for (var b = 0; b < 4; b++) {
+            var bar = document.createElement('span');
+            bar.className = 'eq-bar w-1 h-full bg-rose-500 rounded-full';
+            wave.appendChild(bar);
+          }
+
+          btnRow.appendChild(listenBtn);
+          btnRow.appendChild(recBtn);
+          btnRow.appendChild(replayBtn);
+          btnRow.appendChild(wave);
+
+          var liveBox = document.createElement('div');
+          liveBox.id = 'live-box-' + idx;
+          liveBox.className = 'hidden text-xs bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 rounded-xl px-3 py-2';
+          liveBox.textContent = 'Đang nghe...';
+
+          var fbBox = document.createElement('div');
+          fbBox.id = 'feedback-' + idx;
+          fbBox.className = (savedRes ? '' : 'hidden ') + 'pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2';
+
+          var fbTop = document.createElement('div');
+          fbTop.className = 'flex flex-wrap items-center justify-between gap-2 text-xs';
+          var scoreBadge = document.createElement('span');
+          scoreBadge.id = 'score-' + idx;
+          scoreBadge.className = 'font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
+          scoreBadge.textContent = savedRes ? ('Điểm: ' + savedRes.score + '%') : 'Điểm: 0%';
+          var attemptLbl = document.createElement('span');
+          attemptLbl.id = 'attempts-' + idx;
+          attemptLbl.className = 'text-slate-500 dark:text-slate-400 font-semibold';
+          attemptLbl.textContent = savedRes ? ('Lần thử: ' + savedRes.attempts) : 'Lần thử: 0';
+          fbTop.appendChild(scoreBadge);
+          fbTop.appendChild(attemptLbl);
+
+          var audioEl = document.createElement('audio');
+          audioEl.id = 'audio-player-' + idx;
+          audioEl.controls = true;
+          audioEl.className = 'w-full h-9';
+          if (savedRes && savedRes.audioUrl) audioEl.src = savedRes.audioUrl;
+
+          var diffRow = document.createElement('div');
+          diffRow.id = 'diff-' + idx;
+          diffRow.className = 'flex flex-wrap gap-1.5 text-xs';
+          if (savedRes && savedRes.tokens) {
+            savedRes.tokens.forEach(function (tk) {
+              var s = document.createElement('span');
+              s.className = tk.ok
+                ? 'px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold'
+                : 'px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold';
+              s.textContent = tk.word;
+              diffRow.appendChild(s);
+            });
+          }
+
+          fbBox.appendChild(fbTop);
+          fbBox.appendChild(audioEl);
+          fbBox.appendChild(diffRow);
+
+          card.appendChild(top);
+          if (line.linking && line.linking.length > 0) card.appendChild(linkRow);
+          card.appendChild(btnRow);
+          card.appendChild(liveBox);
+          card.appendChild(fbBox);
+          container.appendChild(card);
+        });
+
+        var passageText = d.dialogue.map(function (l) { return l.text; }).join(' ');
+        document.getElementById('passage-text-box').textContent = passageText;
+        document.getElementById('passage-attempts-badge').textContent = passageAttempts + ' lần thu';
+      }
+
+      function toggleSentenceRecording(idx) {
+        if (activeSentenceIdx === idx) {
+          stopSentenceRecording();
+          return;
+        }
+        if (activeSentenceIdx !== null) stopSentenceRecording();
+        if (passageRecording) stopPassageRecording();
+        startSentenceRecording(idx);
+      }
+
+      function startSentenceRecording(idx) {
+        var micId = document.getElementById('mic-select').value;
+        var constraints = { audio: micId ? { deviceId: { exact: micId } } : true };
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Trình duyệt không hỗ trợ micro.', '⚠️');
+          return;
+        }
+        navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
+          activeSentenceIdx = idx;
+          activeStream = stream;
+          activeChunks = [];
+          activeTranscript = '';
+          activeSeconds = 0;
+
+          var mimeType = getSupportedMimeType();
+          activeMediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
+          activeMediaRecorder.ondataavailable = function (e) {
+            if (e.data && e.data.size > 0) activeChunks.push(e.data);
+          };
+          activeMediaRecorder.onstop = function () {
+            var finalMime = mimeType || activeMediaRecorder.mimeType || 'audio/webm';
+            var blob = new Blob(activeChunks, { type: finalMime });
+            var url = URL.createObjectURL(blob);
+            renderSentenceFeedback(idx, url, activeTranscript);
+            if (activeStream) {
+              activeStream.getTracks().forEach(function (t) { t.stop(); });
+              activeStream = null;
+            }
+          };
+          activeMediaRecorder.start();
+
+          if (SpeechRec) {
+            try {
+              activeRecognition = new SpeechRec();
+              activeRecognition.lang = 'en-US';
+              activeRecognition.interimResults = true;
+              activeRecognition.continuous = true;
+              activeRecognition.onresult = function (e) {
+                var text = '';
+                for (var i = 0; i < e.results.length; i++) {
+                  text += e.results[i][0].transcript + ' ';
+                }
+                activeTranscript = text.trim();
+                var lb = document.getElementById('live-box-' + idx);
+                if (lb) lb.textContent = 'Đang nghe: "' + (activeTranscript || '...') + '"';
+              };
+              activeRecognition.start();
+            } catch (err) {}
+          }
+
+          document.getElementById('sentence-card-' + idx).classList.add('sentence-recording');
+          document.getElementById('rec-icon-' + idx).textContent = '■';
+          document.getElementById('rec-label-' + idx).textContent = 'Dừng ghi (0:00)';
+          document.getElementById('rec-wave-' + idx).classList.remove('hidden');
+          document.getElementById('rec-wave-' + idx).classList.add('inline-flex');
+          document.getElementById('live-box-' + idx).classList.remove('hidden');
+          document.getElementById('live-box-' + idx).textContent = 'Đang nghe...';
+
+          clearInterval(activeTimerInterval);
+          activeTimerInterval = setInterval(function () {
+            activeSeconds++;
+            var lbl = document.getElementById('rec-label-' + idx);
+            if (lbl) lbl.textContent = 'Dừng ghi (' + formatShortTime(activeSeconds) + ')';
+          }, 1000);
+        }).catch(function () {
+          showToast('Vui lòng cấp quyền Micro để ghi âm.', '🎤');
+        });
+      }
+
+      function stopSentenceRecording() {
+        var idx = activeSentenceIdx;
+        activeSentenceIdx = null;
+        clearInterval(activeTimerInterval);
+        if (activeRecognition) {
+          try { activeRecognition.stop(); } catch (e) {}
+          activeRecognition = null;
+        }
+        if (activeMediaRecorder && activeMediaRecorder.state !== 'inactive') {
+          try { activeMediaRecorder.stop(); } catch (e) {}
+        }
+        if (idx !== null) {
+          var card = document.getElementById('sentence-card-' + idx);
+          if (card) card.classList.remove('sentence-recording');
+          var icon = document.getElementById('rec-icon-' + idx);
+          if (icon) icon.textContent = '🎙️';
+          var lbl = document.getElementById('rec-label-' + idx);
+          if (lbl) lbl.textContent = 'Ghi âm';
+          var wave = document.getElementById('rec-wave-' + idx);
+          if (wave) {
+            wave.classList.add('hidden');
+            wave.classList.remove('inline-flex');
+          }
+          var lb = document.getElementById('live-box-' + idx);
+          if (lb) lb.classList.add('hidden');
+        }
+      }
+
+      function renderSentenceFeedback(idx, audioUrl, spokenText) {
+        var d = getDayData(currentDay);
+        var key = currentDay + '-' + idx;
+        var prevAttempts = sentenceResults[key] ? sentenceResults[key].attempts : 0;
+        var attempts = prevAttempts + 1;
+        var targetText = d.dialogue[idx].text;
+        var diff = computeWordDiff(targetText, spokenText);
+
+        sentenceResults[key] = {
+          audioUrl: audioUrl,
+          attempts: attempts,
+          score: diff.score,
+          tokens: diff.tokens,
+          spoken: diff.spoken
+        };
+
+        var replayBtn = document.getElementById('replay-btn-' + idx);
+        if (replayBtn) {
+          replayBtn.disabled = false;
+          replayBtn.title = 'Nghe lại giọng đọc bạn vừa ghi âm';
+          replayBtn.className = 'rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 transition active:scale-95 flex items-center gap-1.5 shadow-sm cursor-pointer';
+        }
+        var fb = document.getElementById('feedback-' + idx);
+        if (fb) fb.classList.remove('hidden');
+        var audioEl = document.getElementById('audio-player-' + idx);
+        if (audioEl) audioEl.src = audioUrl;
+        var scoreEl = document.getElementById('score-' + idx);
+        if (scoreEl) scoreEl.textContent = 'Điểm: ' + diff.score + '%';
+        var attEl = document.getElementById('attempts-' + idx);
+        if (attEl) attEl.textContent = 'Lần thử: ' + attempts;
+        var diffRow = document.getElementById('diff-' + idx);
+        if (diffRow) {
+          diffRow.innerHTML = '';
+          diff.tokens.forEach(function (tk) {
+            var s = document.createElement('span');
+            s.className = tk.ok
+              ? 'px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold'
+              : 'px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold';
+            s.textContent = tk.word;
+            diffRow.appendChild(s);
+          });
+        }
+        showToast('Đã ghi âm xong! Bạn đạt ' + diff.score + '%.', '🎉');
+      }
+
+      function replaySentenceAudio(idx) {
+        var el = document.getElementById('audio-player-' + idx);
+        if (el && el.src) {
+          el.currentTime = 0;
+          el.play().catch(function () {
+            showToast('Hãy bấm nút phát trên thanh audio để nghe lại.', '🔊');
+          });
+        }
+      }
+
+      function startPassageRecording() {
+        var micId = document.getElementById('mic-select').value;
+        var constraints = { audio: micId ? { deviceId: { exact: micId } } : true };
+        navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
+          passageRecording = true;
+          passageStream = stream;
+          passageChunks = [];
+          passageTranscript = '';
+
+          var mimeType = getSupportedMimeType();
+          passageMediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
+          passageMediaRecorder.ondataavailable = function (e) {
+            if (e.data && e.data.size > 0) passageChunks.push(e.data);
+          };
+          passageMediaRecorder.onstop = function () {
+            var finalMime = mimeType || passageMediaRecorder.mimeType || 'audio/webm';
+            var blob = new Blob(passageChunks, { type: finalMime });
+            if (passageAudioUrl) URL.revokeObjectURL(passageAudioUrl);
+            passageAudioUrl = URL.createObjectURL(blob);
+            document.getElementById('passage-audio-player').src = passageAudioUrl;
+            document.getElementById('passage-playback-box').classList.remove('hidden');
+            var target = getDayData(currentDay).dialogue.map(function (l) { return l.text; }).join(' ');
+            var diff = computeWordDiff(target, passageTranscript);
+            document.getElementById('passage-transcript-box').textContent = 'Độ khớp: ' + diff.score + '% • Máy nghe được: ' + (passageTranscript || '(Chưa nhận diện được văn bản)');
+            passageAttempts++;
+            document.getElementById('passage-attempts-badge').textContent = passageAttempts + ' lần thu';
+            var rb = document.getElementById('passage-replay-btn');
+            rb.disabled = false;
+            rb.className = 'rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 flex items-center gap-2 cursor-pointer transition shadow-sm';
+            if (passageStream) {
+              passageStream.getTracks().forEach(function (t) { t.stop(); });
+              passageStream = null;
+            }
+          };
+          passageMediaRecorder.start();
+
+          if (SpeechRec) {
+            try {
+              passageRecognition = new SpeechRec();
+              passageRecognition.lang = 'en-US';
+              passageRecognition.interimResults = true;
+              passageRecognition.continuous = true;
+              passageRecognition.onresult = function (e) {
+                var txt = '';
+                for (var i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript + ' ';
+                passageTranscript = txt.trim();
+              };
+              passageRecognition.start();
+            } catch (err) {}
+          }
+
+          document.getElementById('passage-rec-icon').textContent = '■';
+          document.getElementById('passage-rec-label').textContent = 'Dừng ghi âm cả đoạn';
+          document.getElementById('passage-wave').classList.remove('hidden');
+          document.getElementById('passage-wave').classList.add('inline-flex');
+        }).catch(function () {
+          showToast('Vui lòng cấp quyền Micro để ghi âm cả đoạn.', '🎤');
+        });
+      }
+
+      function stopPassageRecording() {
+        passageRecording = false;
+        if (passageRecognition) {
+          try { passageRecognition.stop(); } catch (e) {}
+          passageRecognition = null;
+        }
+        if (passageMediaRecorder && passageMediaRecorder.state !== 'inactive') {
+          try { passageMediaRecorder.stop(); } catch (e) {}
+        }
+        document.getElementById('passage-rec-icon').textContent = '🎙️';
+        document.getElementById('passage-rec-label').textContent = 'Ghi âm cả đoạn';
+        document.getElementById('passage-wave').classList.add('hidden');
+        document.getElementById('passage-wave').classList.remove('inline-flex');
+      }
+
+      // Dynamic Quiz
+      function getQuizForDay(dayNum) {
+        if (dayQuizzes[dayNum]) return dayQuizzes[dayNum];
+        var d = getDayData(dayNum);
+        var qs = d.vocab.map(function (v, idx) {
+          var pool = d.vocab.filter(function (_, i) { return i !== idx; }).map(function (x) { return x.meaning; });
+          var opts = [v.meaning, pool[0], pool[1], pool[2]];
+          opts.sort(function () { return Math.random() - 0.5; });
+          return { word: v.word, ipa: v.ipa, answer: v.meaning, options: opts };
+        });
+        dayQuizzes[dayNum] = qs;
+        return qs;
+      }
+
+      function renderQuiz() {
+        var qs = getQuizForDay(currentDay);
+        var container = document.getElementById('quiz-container');
+        container.innerHTML = '';
+        var correct = 0;
+
+        qs.forEach(function (q, qi) {
+          var key = currentDay + '-' + qi;
+          var chosen = quizAnswers[key];
+          if (chosen === q.answer) correct++;
+
+          var card = document.createElement('div');
+          card.className = 'rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2.5';
+          var head = document.createElement('div');
+          head.className = 'text-sm font-extrabold text-slate-900 dark:text-white';
+          head.textContent = (qi + 1) + '. Nghĩa của từ "' + q.word + '" (' + q.ipa + ') là gì?';
+          card.appendChild(head);
+
+          var grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+          q.options.forEach(function (opt) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            var cls = 'text-left rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ';
+            if (chosen) {
+              if (opt === q.answer) cls += 'bg-emerald-100 dark:bg-emerald-950 border-emerald-400 text-emerald-800 dark:text-emerald-200';
+              else if (opt === chosen) cls += 'bg-rose-100 dark:bg-rose-950 border-rose-400 text-rose-800 dark:text-rose-200';
+              else cls += 'border-slate-200 dark:border-slate-700 text-slate-500';
+            } else {
+              cls += 'border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-200';
+            }
+            btn.className = cls;
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              if (quizAnswers[key]) return;
+              quizAnswers[key] = opt;
+              if (opt === q.answer) {
+                xp += 5;
+                document.getElementById('xp-display').textContent = xp + ' XP';
+                saveProgress();
+              }
+              renderQuiz();
+            });
+            grid.appendChild(btn);
+          });
+          card.appendChild(grid);
+          container.appendChild(card);
+        });
+        document.getElementById('quiz-score-badge').textContent = correct + ' / ' + qs.length + ' đúng';
+      }
+
+      // AI Reflex Prompts
+      function renderAI() {
+        var d = getDayData(currentDay);
+        var container = document.getElementById('ai-prompts-container');
+        container.innerHTML = '';
+        d.aiPrompts.forEach(function (p) {
+          var card = document.createElement('div');
+          card.className = 'rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 p-4 space-y-2';
+          var role = document.createElement('div');
+          role.className = 'text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400';
+          role.textContent = p.role;
+          var prompt = document.createElement('div');
+          prompt.className = 'text-sm font-bold text-slate-900 dark:text-white';
+          prompt.textContent = p.prompt;
+          var hintBtn = document.createElement('button');
+          hintBtn.type = 'button';
+          hintBtn.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline';
+          hintBtn.textContent = '💡 Xem & nghe câu gợi ý mẫu';
+          var hintBox = document.createElement('div');
+          hintBox.className = 'hidden flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs italic text-slate-700 dark:text-slate-200';
+          var hintText = document.createElement('span');
+          hintText.textContent = p.hint;
+          var spk = document.createElement('button');
+          spk.type = 'button';
+          spk.className = 'rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold px-2.5 py-1 not-italic';
+          spk.textContent = '🔊 Nghe';
+          spk.addEventListener('click', function () { speakText(p.hint); });
+          hintBox.appendChild(hintText);
+          hintBox.appendChild(spk);
+
+          hintBtn.addEventListener('click', function () {
+            hintBox.classList.toggle('hidden');
+          });
+
+          card.appendChild(role);
+          card.appendChild(prompt);
+          card.appendChild(hintBtn);
+          card.appendChild(hintBox);
+          container.appendChild(card);
+        });
+      }
+
+      function bindEvents() {
+        document.getElementById('sidebar-open-btn').addEventListener('click', openSidebar);
+        document.getElementById('sidebar-close-btn').addEventListener('click', closeSidebar);
+        document.getElementById('sidebar-overlay').addEventListener('click', closeSidebar);
+
+        document.getElementById('dark-toggle-btn').addEventListener('click', function () {
+          isDark = !isDark;
+          applyTheme();
+          saveProgress();
+        });
+
+        document.getElementById('timer-toggle-btn').addEventListener('click', function () {
+          var btn = document.getElementById('timer-toggle-btn');
+          if (timerRunning) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            btn.textContent = '▶';
+          } else {
+            timerRunning = true;
+            btn.textContent = '⏸';
+            timerInterval = setInterval(function () {
+              if (timerSeconds > 0) {
+                timerSeconds--;
+                updateTimerUI();
+              } else {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                btn.textContent = '▶';
+                showToast('Hoàn thành 30 phút học tập hôm nay!', '🎉');
+              }
+            }, 1000);
+          }
+        });
+
+        document.getElementById('timer-reset-btn').addEventListener('click', function () {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          timerSeconds = 30 * 60;
+          document.getElementById('timer-toggle-btn').textContent = '▶';
+          updateTimerUI();
+        });
+
+        document.getElementById('complete-day-btn').addEventListener('click', function () {
+          if (!completedDays.has(currentDay)) {
+            completedDays.add(currentDay);
+            xp += 50;
+            saveProgress();
+            renderHero();
+            renderSidebar();
+            showToast('Chúc mừng! Bạn đã hoàn thành Ngày ' + currentDay + ' (+50 XP).', '🏆');
+          }
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        // Vocab controls
+        document.getElementById('view-card-btn').addEventListener('click', function () {
+          document.getElementById('vocab-card-view').classList.remove('hidden');
+          document.getElementById('vocab-list-view').classList.add('hidden');
+          this.className = 'rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs font-bold px-3.5 py-1.5 shadow-xs transition';
+          document.getElementById('view-list-btn').className = 'rounded-lg text-slate-600 dark:text-slate-300 text-xs font-bold px-3.5 py-1.5 transition';
+        });
+
+        document.getElementById('view-list-btn').addEventListener('click', function () {
+          document.getElementById('vocab-card-view').classList.add('hidden');
+          document.getElementById('vocab-list-view').classList.remove('hidden');
+          this.className = 'rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs font-bold px-3.5 py-1.5 shadow-xs transition';
+          document.getElementById('view-card-btn').className = 'rounded-lg text-slate-600 dark:text-slate-300 text-xs font-bold px-3.5 py-1.5 transition';
+        });
+
+        document.getElementById('flashcard-inner').addEventListener('click', function () {
+          isFlipped = !isFlipped;
+          this.classList.toggle('is-flipped', isFlipped);
+        });
+
+        document.getElementById('fc-speak-btn').addEventListener('click', function (e) {
+          e.stopPropagation();
+          speakText(getDayData(currentDay).vocab[currentCardIdx].word);
+        });
+
+        document.getElementById('fc-speak-collocation-btn').addEventListener('click', function (e) {
+          e.stopPropagation();
+          speakText(getDayData(currentDay).vocab[currentCardIdx].collocation);
+        });
+
+        document.getElementById('fc-speak-example-btn').addEventListener('click', function (e) {
+          e.stopPropagation();
+          speakText(getDayData(currentDay).vocab[currentCardIdx].example);
+        });
+
+        document.getElementById('fc-prev-btn').addEventListener('click', function () {
+          var len = getDayData(currentDay).vocab.length;
+          currentCardIdx = (currentCardIdx - 1 + len) % len;
+          renderVocab();
+        });
+
+        document.getElementById('fc-next-btn').addEventListener('click', function () {
+          var len = getDayData(currentDay).vocab.length;
+          currentCardIdx = (currentCardIdx + 1) % len;
+          renderVocab();
+        });
+
+        document.getElementById('fc-master-btn').addEventListener('click', function () {
+          var v = getDayData(currentDay).vocab[currentCardIdx];
+          var key = currentDay + '-' + v.word;
+          masteredWords.add(key);
+          srsWords.delete(key);
+          if (srsRecords[key]) srsRecords[key].status = 'mastered';
+          saveProgress();
+          renderSidebar();
+          renderVocab();
+          renderSrsTab();
+          showToast('Đã đánh dấu thuộc từ "' + v.word + '".', '✅');
+        });
+
+        document.getElementById('fc-srs-btn').addEventListener('click', function () {
+          var v = getDayData(currentDay).vocab[currentCardIdx];
+          scheduleWordForReview(currentDay, v);
+          saveProgress();
+          renderSidebar();
+          renderVocab();
+          renderSrsTab();
+          showToast('Đã thêm "' + v.word + '" vào lịch ôn SRS ngày mai (+1 ngày).', '↺');
+        });
+
+        document.getElementById('srs-toggle-all-btn').addEventListener('click', function () {
+          srsShowAll = !srsShowAll;
+          renderSrsTab();
+        });
+
+        // Shadowing controls
+        document.getElementById('mic-refresh-btn').addEventListener('click', function () {
+          populateMicrophones();
+          showToast('Đã làm mới danh sách micro.', '🎙️');
+        });
+
+        document.getElementById('toggle-trans-btn').addEventListener('click', function () {
+          showTranslations = !showTranslations;
+          this.textContent = showTranslations ? '👁 Ẩn bản dịch' : '👁 Hiện bản dịch';
+          document.querySelectorAll('.sentence-trans').forEach(function (el) {
+            el.classList.toggle('hidden', !showTranslations);
+          });
+        });
+
+        document.getElementById('play-all-btn').addEventListener('click', function () {
+          var lines = getDayData(currentDay).dialogue;
+          var i = 0;
+          function playNext() {
+            if (i >= lines.length) return;
+            speakText(lines[i].text, null, function () {
+              i++;
+              setTimeout(playNext, 350);
+            });
+          }
+          playNext();
+        });
+
+        document.getElementById('passage-record-btn').addEventListener('click', function () {
+          if (passageRecording) stopPassageRecording();
+          else startPassageRecording();
+        });
+
+        document.getElementById('passage-replay-btn').addEventListener('click', function () {
+          var p = document.getElementById('passage-audio-player');
+          if (p && p.src) {
+            p.currentTime = 0;
+            p.play().catch(function () {});
+          }
+        });
+
+        document.getElementById('quiz-reset-btn').addEventListener('click', function () {
+          delete dayQuizzes[currentDay];
+          Object.keys(quizAnswers).forEach(function (k) {
+            if (k.indexOf(currentDay + '-') === 0) delete quizAnswers[k];
+          });
+          renderQuiz();
+        });
+      }
+
+      function init() {
+        loadProgress();
+        applyTheme();
+        updateTimerUI();
+        renderHero();
+        renderSidebar();
+        renderVocab();
+        renderSrsTab();
+        renderShadowing();
+        renderQuiz();
+        renderAI();
+        bindEvents();
+        populateMicrophones();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
